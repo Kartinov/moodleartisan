@@ -1,0 +1,12 @@
+/**
+ * Scoped styles for {{COMPONENT}}.
+ *
+ * @package    {{COMPONENT}}
+ * @copyright  {{COPYRIGHT}}
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+
+// Add scoped custom styles appended after Boost core SCSS.
+.{{CSS_PREFIX}}-banner {
+    border-radius: var(--bs-border-radius, 0.5rem);
+}

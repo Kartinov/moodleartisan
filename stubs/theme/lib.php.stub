@@ -1,0 +1,70 @@
+<?php
+// This file is part of Moodle - http://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+
+/**
+ * Theme SCSS callbacks for {{COMPONENT}}.
+ *
+ * @package    {{COMPONENT}}
+ * @copyright  {{COPYRIGHT}}
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+
+defined('MOODLE_INTERNAL') || die();
+
+/**
+ * Return the main SCSS content inherited from Boost.
+ *
+ * @param \theme_config $theme Theme configuration instance.
+ * @return string
+ */
+function theme_{{NAME}}_get_main_scss_content(\theme_config $theme): string {
+    global $CFG;
+
+    require_once($CFG->dirroot . '/theme/boost/lib.php');
+    $boosttheme = \theme_config::load('boost');
+
+    return theme_boost_get_main_scss_content($boosttheme);
+}
+
+/**
+ * Return SCSS variables to prepend before Boost core SCSS.
+ *
+ * @param \theme_config $theme Theme configuration instance.
+ * @return string
+ */
+function theme_{{NAME}}_get_pre_scss(\theme_config $theme): string {
+    $prefile = __DIR__ . '/scss/pre.scss';
+    if (!is_readable($prefile)) {
+        return '';
+    }
+
+    return (string) file_get_contents($prefile);
+}
+
+/**
+ * Return extra SCSS rules to append after Boost core SCSS.
+ *
+ * @param \theme_config $theme Theme configuration instance.
+ * @return string
+ */
+function theme_{{NAME}}_get_extra_scss(\theme_config $theme): string {
+    $postfile = __DIR__ . '/scss/post.scss';
+    if (!is_readable($postfile)) {
+        return '';
+    }
+
+    return (string) file_get_contents($postfile);
+}

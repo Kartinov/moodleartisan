@@ -1,0 +1,11 @@
+/**
+ * Scoped styles for {{COMPONENT}}.
+ *
+ * @package    {{COMPONENT}}
+ * @copyright  {{COPYRIGHT}}
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+
+// Override Bootstrap / Boost SCSS variables here before Boost loads.
+// Example:
+// $primary: #0f6cbf;

@@ -1,0 +1,15 @@
+{{!
+    @template {{COMPONENT}}/{{STEM}}_page
+
+    {{CLASS_TITLE}} presentation template.
+
+    Example context (json):
+    {
+        "heading": "{{CLASS_TITLE}}"
+    }
+}}
+<section class="{{CSS_PREFIX}}-section card">
+    <div class="card-body">
+        <h2 class="h4 card-title">{{heading}}</h2>
+    </div>
+</section>

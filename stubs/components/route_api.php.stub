@@ -1,0 +1,82 @@
+<?php
+// This file is part of Moodle - http://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+
+declare(strict_types=1);
+
+namespace {{COMPONENT}}\route\api;
+
+use core\router\require_login;
+use core\router\route;
+use core\router\schema\response\payload_response;
+{{#SCOPED}}
+use core\router\scope\scopeset;
+use {{COMPONENT}}\route\scope\{{SCOPE_CLASS}};
+{{/SCOPED}}
+{{^SCOPED}}
+use core\router\scope\unscoped_resource;
+{{/SCOPED}}
+use Psr\Http\Message\ResponseInterface;
+use Psr\Http\Message\ServerRequestInterface;
+
+defined('MOODLE_INTERNAL') || die();
+
+/**
+ * {{CLASS_TITLE}} REST v2 route controller.
+ *
+ * @package    {{COMPONENT}}
+ * @copyright  {{COPYRIGHT}}
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+final class {{STEM}}_api {
+    /**
+     * Handle {{HTTP_METHOD}} /api/rest/v2/{{COMPONENT}}{{ROUTE_PATH}}.
+     *
+     * @param ServerRequestInterface $request PSR-7 request.
+     * @param ResponseInterface $response PSR-7 response.
+     * @return payload_response
+     */
+    #[route(
+        path: '{{ROUTE_PATH}}',
+        method: ['{{HTTP_METHOD}}'],
+        title: '{{CLASS_TITLE}}',
+        description: '{{HTTP_METHOD}} endpoint for {{STEM}} in {{COMPONENT}}.',
+        requirelogin: new require_login(requirelogin: true, autologinguest: false),
+    )]
+{{#SCOPED}}
+    #[scopeset(new {{SCOPE_CLASS}}())]
+{{/SCOPED}}
+{{^SCOPED}}
+    #[unscoped_resource]
+{{/SCOPED}}
+    public function {{ACTION_METHOD}}(
+        ServerRequestInterface $request,
+        ResponseInterface $response,
+    ): payload_response {
+{{#HAS_CAP}}
+        require_capability('{{VIEW_CAPABILITY}}', \context_system::instance());
+{{/HAS_CAP}}
+
+        // TODO: Resolve your Domain Service via \core\di::get(...) and pass validated inputs.
+        return new payload_response(
+            payload: [
+                'success' => true,
+                'data' => [],
+            ],
+            request: $request,
+            response: $response,
+        );
+    }
+}

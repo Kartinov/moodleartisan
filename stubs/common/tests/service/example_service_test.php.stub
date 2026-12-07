@@ -1,0 +1,50 @@
+<?php
+// This file is part of Moodle - http://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+
+declare(strict_types=1);
+
+namespace {{COMPONENT}}\service;
+
+use PHPUnit\Framework\Attributes\CoversClass;
+
+defined('MOODLE_INTERNAL') || die();
+
+/**
+ * Unit tests for example_service.
+ *
+ * @package    {{COMPONENT}}
+ * @copyright  {{COPYRIGHT}}
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+#[CoversClass(example_service::class)]
+final class example_service_test extends \advanced_testcase {
+    /**
+     * Verify get_summary() returns the current course count and user ID.
+     */
+    public function test_get_summary_returns_course_count(): void {
+        $this->resetAfterTest();
+
+        $user = $this->getDataGenerator()->create_user();
+        $this->getDataGenerator()->create_course();
+
+        $service = \core\di::get(example_service::class);
+        $summary = $service->get_summary((int) $user->id);
+
+        $this->assertSame((int) $user->id, $summary->userid);
+        $this->assertGreaterThanOrEqual(2, $summary->coursecount);
+        $this->assertGreaterThan(0, $summary->generatedat);
+    }
+}

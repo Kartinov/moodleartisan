@@ -1,0 +1,96 @@
+# AGENTS.md — {{COMPONENT}} (Moodle 5.3+ Plugin)
+
+You are working on **`{{COMPONENT}}`**, a Moodle 5.3+ `{{TYPE}}` plugin located at `{{RELATIVE_PATH}}`.
+Stack: **PHP 8.3+**, **PostgreSQL 17+**, **Moodle 5.3+ LTS** (`/public` web root, native `\core\router`, `\core\di`, `db/hooks.php`).
+**Never modify Moodle core files or parent themes.** All changes stay inside `{{RELATIVE_PATH}}`.
+
+---
+
+## 1. Architecture & Data Paths (Mode: `{{MODE}}`, Tier: `{{TIER}}`)
+
+This plugin follows a strict **Laravel-inspired layered architecture** built on Moodle 5.3 native subsystems.
+
+### Layer Responsibilities
+1. **Entrypoints (`index.php`, `view.php`, or `block_{{NAME}}.php`)**
+   - Thin controllers only: `require_login()`, `require_capability()`, read typed `PARAM_*` inputs, resolve a Service via `\core\di::get(...)`, pass DTOs to an Output Presenter, and render.
+   - **Never** write `$DB` queries or business logic in entrypoints.
+
+2. **Domain Services (`classes/service/*_service.php`)**
+   - **Single source of truth** for all business logic and SQL (`$this->db`).
+   - Inject `\moodle_database $db` (and other services) via constructor DI.
+   - Return immutable `readonly` DTOs (`classes/dto/*_dto.php`) or plain typed arrays.
+   - **Never** call your own HTTP/API routes from a Service. Both SSR pages and API controllers call Services directly.
+   - **Zero queries inside `foreach` loops:** batch-load using `$this->db->get_records_list()`, `get_in_or_equal()`, or JOINs.
+
+3. **API Route Controllers (`classes/route/api/*.php`)** *(active in `api` / `hybrid` modes)*
+   - Uses Moodle 5.3's native router (`\core\router\route` attribute) under `/api/rest/v2/{{COMPONENT}}/...`.
+   - **Do NOT add legacy `ajax.php` or `db/services.php` / `external_api` boilerplate** unless explicitly required by an external Moodle Mobile/WebService consumer.
+   - Every route MUST enforce authentication (`requirelogin: new \core\router\require_login(requirelogin: true, autologinguest: false)`) and capability checks (`require_capability()`), validate inputs, call a Domain Service, and return a `\core\router\schema\response\payload_response` with the standard JSON envelope:
+     - Success: `{ "success": true, "data": { ... } }`
+     - Error: `{ "success": false, "error": "Human-readable message" }` (with HTTP 4xx status).
+   - For internal browser `fetch()` endpoints, keep method-level `#[unscoped_resource]`. If exposing an endpoint to third-party OAuth2 clients, replace with `#[scopeset(new ...)]`.
+   - Always generate frontend endpoint URLs in PHP with `\core\router\util::get_path_for_callable([...])->out(false)` so requests work with or without URL rewriting (`r.php`) and in subdirectories.
+
+4. **DTOs (`classes/dto/*_dto.php`)**
+   - `final readonly class` with typed properties and `to_array(): array` for Mustache/JSON export.
+
+5. **Presenters & Templates (`classes/output/*.php` + `templates/*.mustache`)**
+   - Presenters implement `\renderable` and `\templatable` (`export_for_template(\renderer_base $output): array`).
+   - Templates contain pure presentation markup, include `@template` + `Example context (json)` docblocks, and place JS inside `{{#js}}...{{/js}}` (never raw `<script>` tags). Zero PHP, zero SQL, zero hardcoded text.
+
+6. **Hooks (`db/hooks.php` + `classes/hook_listener.php`)**
+   - Register navigation (`\core\hook\navigation\primary_extend`) and DI bindings (`\core\hook\di_configuration`) here. Do not use deprecated `lib.php` callbacks when a Moodle 5.3 Hook exists.
+
+7. **Privacy API (`classes/privacy/provider.php`)**
+   - Ships implementing `\core_privacy\local\metadata\null_provider`. If you ever store user-related personal data in a DB table or preference, update this class to declare metadata and export/delete user data.
+
+---
+
+## 2. Decision Rule: SSR vs. Frontend `fetch()`
+
+When adding a new feature or page to this plugin:
+- **Use SSR (Page → Service → Presenter → Mustache)** for initial page loads, lists/tables (`table_sql`), exports, and forms.
+- **Use Frontend `fetch()` → `classes/route/api/` → Service** only for interactive panels, live refreshes, tabs, or partial updates that shouldn't reload the full page.
+- **Always** put the core logic in `classes/service/` first so either path can reuse it without duplication.
+
+---
+
+## 3. Coding & Style Rules
+
+- **Strict PHP 8.3+:** Use `declare(strict_types=1);` where compatible, explicit parameter/return types, `#[\Override]` on overridden methods, and `defined('MOODLE_INTERNAL') || die();` in every non-entrypoint PHP file.
+- **PHPDoc:** Include Moodle GPLv3 file headers (`@package {{COMPONENT}}`, `@copyright`, `@license`) and concise class/method docblocks describing responsibility.
+- **Strings:** Zero hardcoded UI text. Every label, heading, button, and error message must live in `lang/en/` (sorted alphabetically, AMOS-safe) and be rendered via `get_string()` or `{{#str}}key, {{COMPONENT}}{{/str}}`.
+- **Styling:** Put all custom CSS in `styles.css` (or `scss/pre.scss` + `scss/post.scss` for themes), scoped under `.{{CSS_PREFIX}}-*` classes. Do not introduce Tailwind or global CSS resets.
+- **Security:** Always use `required_param` / `optional_param` with strict `PARAM_*` types, parameterized SQL placeholders (`:param`), `require_sesskey()` on mutating web actions, and `require_capability()` in the narrowest applicable context.
+- **Versioning:** Bump `$plugin->version` in `version.php` whenever you modify `db/access.php`, `db/hooks.php`, `db/install.xml`, `db/upgrade.php`, or `lang/`.
+- **Scaffolding shortcuts (if `moodle-artisan` is installed):**
+  `vendor/bin/martisan make:service|make:dto|make:route|make:scope|make:presenter|make:hook|make:test {{COMPONENT}} <name>`
+
+---
+
+## 4. Mandatory Verification After Every Edit
+
+After modifying PHP, Mustache, CSS, hooks, or language files, always run:
+
+1. **Syntax check every touched PHP file:**
+   ```bash
+   php -l <path/to/file.php>
+   ```
+
+2. **If `version.php` or `db/*` changed, run CLI upgrade:**
+   ```bash
+   php admin/cli/upgrade.php --non-interactive
+   ```
+
+3. **Purge Moodle caches (required for hooks, routes, templates, and lang strings):**
+   ```bash
+   php admin/cli/purge_caches.php
+   ```
+{{#TESTS}}
+
+4. **Run plugin PHPUnit tests (when PHPUnit is initialized):**
+   ```bash
+   vendor/bin/phpunit {{RELATIVE_PATH}}/tests
+   ```
+{{/TESTS}}
+{{EXTRA_AGENTS_SECTION}}

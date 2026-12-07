@@ -1,0 +1,62 @@
+{
+    "name": "dkartinov/moodle-artisan",
+    "description": "Artisan-style CLI plugin scaffolding framework for Moodle 5.3+ LTS with Laravel-inspired layering and embedded AGENTS.md rules",
+    "license": "GPL-3.0-or-later",
+    "type": "library",
+    "keywords": [
+        "moodle",
+        "moodle-plugin",
+        "scaffolding",
+        "cli",
+        "artisan",
+        "generator",
+        "moodle-5"
+    ],
+    "homepage": "https://github.com/dkartinov/moodle-artisan",
+    "support": {
+        "issues": "https://github.com/dkartinov/moodle-artisan/issues",
+        "source": "https://github.com/dkartinov/moodle-artisan"
+    },
+    "authors": [
+        {
+            "name": "Dimche Kartinov",
+            "email": "dimchekartinov@gmail.com"
+        }
+    ],
+    "require": {
+        "php": "^8.3",
+        "symfony/console": "^7.3"
+    },
+    "require-dev": {
+        "phpstan/phpstan": "^2.0",
+        "phpunit/phpunit": "^11.0"
+    },
+    "suggest": {
+        "ext-zip": "Required only when exporting plugins via --zip."
+    },
+    "autoload": {
+        "psr-4": {
+            "MoodleArtisan\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "MoodleArtisan\\Tests\\": "tests/"
+        }
+    },
+    "bin": [
+        "bin/martisan"
+    ],
+    "config": {
+        "sort-packages": true
+    },
+    "scripts": {
+        "check": [
+            "@composer validate --strict",
+            "@stan",
+            "@test"
+        ],
+        "stan": "phpstan analyse --no-progress",
+        "test": "phpunit"
+    }
+}

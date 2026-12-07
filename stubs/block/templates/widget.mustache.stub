@@ -1,0 +1,73 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template {{COMPONENT}}/widget
+
+    Dashboard/course block widget for {{COMPONENT}}.
+
+    Example context (json):
+    {
+        "coursecount": 4,
+        "userid": 2,
+        "generatedat": "Monday, 7 December 2026, 10:00 AM"{{#API}},
+        "apiurl": "/api/rest/v2/{{COMPONENT}}/summary"{{/API}}
+    }
+}}
+<div class="{{CSS_PREFIX}}-widget" data-region="{{CSS_PREFIX}}-widget">
+    <div class="small text-muted">{{#str}} coursecount, {{COMPONENT}} {{/str}}</div>
+    <div class="{{CSS_PREFIX}}-widget-count" data-field="coursecount">{{coursecount}}</div>
+    <div class="small text-muted">{{generatedat}}</div>
+{{#API}}
+    <div>
+        <button type="button" class="btn btn-outline-secondary btn-sm" data-action="refresh" data-url="{{apiurl}}">
+            {{#str}} refreshsummary, {{COMPONENT}} {{/str}}
+        </button>
+    </div>
+{{/API}}
+</div>
+{{#API}}
+{{#js}}
+(() => {
+    document.querySelectorAll('[data-region="{{CSS_PREFIX}}-widget"]').forEach((root) => {
+        const btn = root.querySelector('[data-action="refresh"]');
+        if (!btn || btn.dataset.bound === '1') {
+            return;
+        }
+        btn.dataset.bound = '1';
+        btn.addEventListener('click', async () => {
+            btn.disabled = true;
+            try {
+                const response = await fetch(btn.dataset.url, {
+                    credentials: 'same-origin',
+                    headers: {'Accept': 'application/json'},
+                });
+                if (!response.ok) {
+                    return;
+                }
+                const payload = await response.json();
+                const countEl = root.querySelector('[data-field="coursecount"]');
+                if (payload && payload.data && countEl) {
+                    countEl.textContent = String(payload.data.coursecount);
+                }
+            } finally {
+                btn.disabled = false;
+            }
+        });
+    });
+})();
+{{/js}}
+{{/API}}

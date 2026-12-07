@@ -1,0 +1,11 @@
+## 5. Plugin Type Contract (`{{TYPE}}` — Tier 3 Generic Skeleton)
+
+This plugin was scaffolded with `moodle-artisan`'s generic registry skeleton so you have a valid, layered Moodle 5.3 starting point without guessed abstract signatures.
+{{#SUBPLUGIN}}
+- **Subplugin parent component:** `{{PARENT_COMPONENT}}`
+{{/SUBPLUGIN}}
+- **Expected Moodle core contract:** `{{HINT_CONTRACT}}`
+- **Reference core plugin:** `{{HINT_EXAMPLE}}`
+- **Implementation note:** {{HINT_NOTES}}
+
+Keep any Moodle subsystem adapter class thin and delegate business logic and `$DB` queries to `classes/service/*_service.php`.

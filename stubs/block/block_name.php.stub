@@ -1,0 +1,83 @@
+<?php
+// This file is part of Moodle - http://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+
+/**
+ * Block class for {{COMPONENT}}.
+ *
+ * @package    {{COMPONENT}}
+ * @copyright  {{COPYRIGHT}}
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+
+declare(strict_types=1);
+
+defined('MOODLE_INTERNAL') || die();
+
+/**
+ * {{TITLE}} block.
+ *
+ * @package    {{COMPONENT}}
+ * @copyright  {{COPYRIGHT}}
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+class block_{{NAME}} extends block_base {
+    /**
+     * Initialize block title.
+     */
+    public function init(): void {
+        $this->title = get_string('pluginname', '{{COMPONENT}}');
+    }
+
+    /**
+     * Define page formats where this block can be added.
+     *
+     * @return array<string, bool>
+     */
+    public function applicable_formats(): array {
+        return [
+            'all' => true,
+        ];
+    }
+
+    /**
+     * Build block content via Domain Service + Templatable widget.
+     *
+     * @return \stdClass|null
+     */
+    public function get_content(): ?\stdClass {
+        global $USER;
+
+        if ($this->content !== null) {
+            return $this->content;
+        }
+
+        $this->content = new \stdClass();
+        $this->content->footer = '';
+
+        if (!isloggedin() || isguestuser()) {
+            $this->content->text = '';
+            return $this->content;
+        }
+
+        $service = \core\di::get(\{{COMPONENT}}\service\example_service::class);
+        $summary = $service->get_summary((int) $USER->id);
+        $widget = new \{{COMPONENT}}\output\widget($summary);
+
+        $this->content->text = $this->page->get_renderer('core')->render($widget);
+
+        return $this->content;
+    }
+}

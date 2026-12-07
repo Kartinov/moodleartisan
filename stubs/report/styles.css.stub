@@ -1,0 +1,14 @@
+/**
+ * Scoped styles for {{COMPONENT}}.
+ *
+ * @package    {{COMPONENT}}
+ * @copyright  {{COPYRIGHT}}
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+
+.{{CSS_PREFIX}}-report {
+    border: 1px solid var(--bs-border-color, #dee2e6);
+    border-radius: var(--bs-border-radius, 0.5rem);
+    padding: 1.25rem;
+    background-color: var(--bs-body-bg, #ffffff);
+}

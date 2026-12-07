@@ -1,0 +1,23 @@
+# {{TITLE}} (`{{COMPONENT}}`)
+
+A Moodle 5.3+ LTS `{{TYPE}}` plugin scaffolded with [`dkartinov/moodle-artisan`](https://github.com/dkartinov/moodle-artisan).
+
+- **Component:** `{{COMPONENT}}`
+- **Path:** `{{RELATIVE_PATH}}`
+- **Architecture Mode:** `{{MODE}}`
+- **Generator Tier:** `{{TIER}}`
+- **Requirements:** Moodle 5.3+ LTS (`{{REQUIRES}}`), PHP 8.3+
+- **License:** GNU GPL v3 or later
+
+## Installation
+
+1. Ensure the plugin directory is located at `{{RELATIVE_PATH}}`.
+2. Run Moodle's CLI upgrade and purge caches:
+   ```bash
+   php admin/cli/upgrade.php --non-interactive
+   php admin/cli/purge_caches.php
+   ```
+
+## Architecture & AI Rules
+
+See [`AGENTS.md`](./AGENTS.md) for the full layered architecture contract, strict boundaries, security conventions, and verification commands.

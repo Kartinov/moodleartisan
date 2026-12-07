@@ -1,0 +1,24 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+$autoloadCandidates = array_filter([
+    $GLOBALS['_composer_autoload_path'] ?? null,
+    dirname(__DIR__) . '/vendor/autoload.php',
+    dirname(__DIR__, 3) . '/autoload.php',
+], static fn (mixed $path): bool => is_string($path) && is_file($path));
+
+$autoloadPath = reset($autoloadCandidates);
+if (!is_string($autoloadPath)) {
+    fwrite(
+        STDERR,
+        "Unable to locate Composer autoloader. Run 'composer install' first.\n"
+    );
+    exit(1);
+}
+
+require_once $autoloadPath;
+
+$application = new MoodleArtisan\Console\Application();
+exit($application->run());

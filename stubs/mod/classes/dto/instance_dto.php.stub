@@ -1,0 +1,65 @@
+<?php
+// This file is part of Moodle - http://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+
+declare(strict_types=1);
+
+namespace {{COMPONENT}}\dto;
+
+defined('MOODLE_INTERNAL') || die();
+
+/**
+ * Immutable DTO representing a {{TITLE}} activity instance.
+ *
+ * @package    {{COMPONENT}}
+ * @copyright  {{COPYRIGHT}}
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+final readonly class instance_dto {
+    /**
+     * @param int $id Instance primary key.
+     * @param int $courseid Parent course ID.
+     * @param string $name Activity title.
+     * @param string $intro Raw intro content.
+     * @param int $introformat Intro format constant.
+     * @param int $timemodified Last modified timestamp.
+     */
+    public function __construct(
+        public int $id,
+        public int $courseid,
+        public string $name,
+        public string $intro,
+        public int $introformat,
+        public int $timemodified,
+    ) {
+    }
+
+    /**
+     * Hydrate from a database record.
+     *
+     * @param \stdClass $record Row from {{{NAME}}} table.
+     * @return self
+     */
+    public static function from_record(\stdClass $record): self {
+        return new self(
+            id: (int) $record->id,
+            courseid: (int) $record->course,
+            name: (string) $record->name,
+            intro: (string) ($record->intro ?? ''),
+            introformat: (int) ($record->introformat ?? 0),
+            timemodified: (int) ($record->timemodified ?? 0),
+        );
+    }
+}
