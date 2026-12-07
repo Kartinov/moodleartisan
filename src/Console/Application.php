@@ -18,7 +18,7 @@ use OutOfBoundsException;
 use Symfony\Component\Console\Application as ConsoleApplication;
 
 /**
- * Main Symfony Console application for moodle-artisan (martisan).
+ * Main Symfony Console application for moodle-artisan (moodleartisan).
  */
 final class Application extends ConsoleApplication
 {
@@ -27,7 +27,7 @@ final class Application extends ConsoleApplication
 
     public function __construct(?string $stubsDir = null)
     {
-        parent::__construct('moodle-artisan (martisan)', self::detectVersion());
+        parent::__construct('moodle-artisan (moodleartisan)', self::detectVersion());
 
         $detector = new MoodleRootDetector();
         $validator = new NameValidator();

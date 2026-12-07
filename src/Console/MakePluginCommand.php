@@ -49,8 +49,8 @@ final class MakePluginCommand extends Command
             ->addOption('type', 't', InputOption::VALUE_REQUIRED, 'Plugin or subplugin type (e.g. local, block, theme, mod, tool, report)')
             ->addOption('name', null, InputOption::VALUE_REQUIRED, 'Short Frankenstyle plugin name (e.g. inventory)')
             ->addOption('title', null, InputOption::VALUE_REQUIRED, 'Human-readable plugin title')
-            ->addOption('mode', 'm', InputOption::VALUE_REQUIRED, 'Architecture mode (ssr, api, hybrid, or none)')
-            ->addOption('nav', null, InputOption::VALUE_NEGATABLE, 'Add primary navigation hook (for local plugins)', null)
+            ->addOption('mode', 'm', InputOption::VALUE_REQUIRED, 'Architecture mode: ssr (PHP + Mustache only), api (REST v2 JSON API), hybrid (both SSR + API), or none (minimal/theme)')
+            ->addOption('nav', null, InputOption::VALUE_NEGATABLE, 'Add a link in Moodle\'s top menu bar via db/hooks.php (local plugins only)', null)
             ->addOption('with-tests', null, InputOption::VALUE_NEGATABLE, 'Include starter PHPUnit test', true)
             ->addOption('with-composer', null, InputOption::VALUE_NEGATABLE, 'Include composer.json in generated plugin', true)
             ->addOption('author', null, InputOption::VALUE_REQUIRED, 'Copyright holder (e.g. "Dimche Kartinov <dimchekartinov@gmail.com>")')
@@ -109,7 +109,7 @@ final class MakePluginCommand extends Command
                 $io->error('Missing required option --type in non-interactive mode.');
                 return Command::FAILURE;
             }
-            $typeName = $this->promptPluginType($io, $registry);
+            $typeName = $this->promptPluginType($io);
         }
         $typeName = strtolower($typeName);
 
@@ -121,7 +121,7 @@ final class MakePluginCommand extends Command
         $pluginType = $registry->get($typeName);
         if ($pluginType === null) {
             $io->error(sprintf(
-                'Unknown plugin type "%s". Run "martisan list:types --subplugins" to see available types.',
+                'Unknown plugin type "%s". Run "moodleartisan list:types --subplugins" to see available types.',
                 $typeName
             ));
             return Command::FAILURE;
@@ -150,13 +150,7 @@ final class MakePluginCommand extends Command
             if (count($pluginType->supportedModes) === 1) {
                 $mode = $pluginType->supportedModes[0];
             } elseif ($interactive) {
-                /** @var string $chosen */
-                $chosen = $io->choice(
-                    'Architecture mode',
-                    $pluginType->supportedModes,
-                    $pluginType->defaultMode()
-                );
-                $mode = $chosen;
+                $mode = $this->promptArchitectureMode($io, $pluginType);
             } else {
                 $mode = $pluginType->defaultMode();
             }
@@ -170,7 +164,11 @@ final class MakePluginCommand extends Command
             if (is_bool($navOption)) {
                 $addNav = $navOption;
             } elseif ($interactive) {
-                $addNav = $io->confirm('Add a link to Primary Navigation via db/hooks.php?', true);
+                $io->text([
+                    '<comment>Primary Navigation is Moodle\'s top menu bar (Home, Dashboard, My courses, Site administration).</comment>',
+                    '<comment>Choose "yes" to generate db/hooks.php + classes/hook_listener.php and show a link there for authorized users.</comment>',
+                ]);
+                $addNav = $io->confirm('Add a link to Primary Navigation?', true);
             } else {
                 $addNav = true;
             }
@@ -277,30 +275,91 @@ final class MakePluginCommand extends Command
         return Command::SUCCESS;
     }
 
-    private function promptPluginType(SymfonyStyle $io, PluginTypeRegistry $registry): string
+    private function promptPluginType(SymfonyStyle $io): string
     {
-        $popular = ['local', 'block', 'theme', 'mod', 'tool', 'report', 'other (enter any plugin or subplugin type)'];
-        /** @var string $choice */
-        $choice = $io->choice('Select plugin type', $popular, 'local');
+        $types = [
+            'local' => 'local  — General-purpose plugin (custom pages, hooks, APIs)',
+            'block' => 'block  — Dashboard or course sidebar widget',
+            'theme' => 'theme  — Boost child theme (custom SCSS and styling)',
+            'mod' => 'mod    — Course activity module (own DB table, shown in activity chooser)',
+            'tool' => 'tool   — Admin tool page (under Site administration -> General)',
+            'report' => 'report — Course or site report (under Course -> Reports)',
+        ];
 
-        if (!str_starts_with($choice, 'other')) {
-            return $choice;
+        return $this->promptDescribedChoice($io, 'Select plugin type', $types, 'local');
+    }
+
+    private function promptArchitectureMode(SymfonyStyle $io, PluginType $type): string
+    {
+        $descriptions = [
+            'ssr' => 'ssr    — Server-rendered pages only (PHP + Mustache templates, no REST API)',
+            'api' => 'api    — REST v2 JSON API focused (/api/rest/v2/<component>/...)',
+            'hybrid' => 'hybrid — Both server-rendered pages AND REST v2 JSON API (recommended)',
+            'none' => 'none   — Minimal boilerplate without service/API layer',
+        ];
+
+        $options = [];
+        foreach ($type->supportedModes as $supported) {
+            $options[$supported] = $descriptions[$supported] ?? $supported;
         }
 
-        $allNames = $registry->names(true);
-        $question = new Question('Enter plugin or subplugin type (tab-autocomplete enabled)');
-        $question->setAutocompleterValues($allNames);
-        $question->setValidator(static function (mixed $value) use ($registry): string {
-            $val = strtolower(trim((string) $value));
-            if ($val === '' || !$registry->has($val)) {
-                throw new RuntimeException(sprintf('Unknown plugin type "%s".', $val));
+        return $this->promptDescribedChoice($io, 'Select architecture mode', $options, $type->defaultMode());
+    }
+
+    /**
+     * Render a numbered [0..N] choice prompt with human-friendly descriptions,
+     * accepting a numeric index, short key (e.g. "local" / "hybrid"), or full label.
+     *
+     * @param array<string, string> $options Map of short key => display label.
+     */
+    private function promptDescribedChoice(
+        SymfonyStyle $io,
+        string $prompt,
+        array $options,
+        string $defaultKey,
+    ): string {
+        $keys = array_keys($options);
+        $labels = array_values($options);
+        $defaultIndex = array_search($defaultKey, $keys, true);
+        if ($defaultIndex === false) {
+            $defaultIndex = 0;
+        }
+
+        $lines = [sprintf('<info>%s</info> [<comment>%s</comment>]:', $prompt, $keys[$defaultIndex])];
+        foreach ($labels as $idx => $label) {
+            $lines[] = sprintf('  [<comment>%d</comment>] %s', $idx, $label);
+        }
+        $io->writeln($lines);
+
+        $question = new Question('Enter number or name', (string) $defaultIndex);
+        $question->setAutocompleterValues($keys);
+        $question->setValidator(static function (mixed $value) use ($keys, $labels): string {
+            $raw = strtolower(trim((string) $value));
+            if (ctype_digit($raw)) {
+                $index = (int) $raw;
+                if (isset($keys[$index])) {
+                    return $keys[$index];
+                }
             }
-            return $val;
+            if (in_array($raw, $keys, true)) {
+                return $raw;
+            }
+            foreach ($labels as $idx => $label) {
+                if (strtolower($label) === $raw) {
+                    return $keys[$idx];
+                }
+            }
+            throw new RuntimeException(sprintf(
+                'Invalid selection "%s". Enter a number (0-%d) or one of: %s.',
+                (string) $value,
+                count($keys) - 1,
+                implode(', ', $keys)
+            ));
         });
 
-        /** @var string $typed */
-        $typed = $io->askQuestion($question);
-        return $typed;
+        /** @var string $selected */
+        $selected = $io->askQuestion($question);
+        return $selected;
     }
 
     private function promptPluginName(SymfonyStyle $io, PluginType $type, PluginTypeRegistry $registry): string

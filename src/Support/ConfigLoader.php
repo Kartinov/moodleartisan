@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace MoodleArtisan\Support;
 
 /**
- * Reads optional project/user defaults from .martisan.json.
+ * Reads optional project/user defaults from .moodle-artisan.json.
  */
 final class ConfigLoader
 {
@@ -18,11 +18,19 @@ final class ConfigLoader
 
         $home = getenv('HOME');
         if (is_string($home) && $home !== '') {
-            $candidates[] = rtrim($home, '/') . '/.martisan.json';
+            $candidates[] = rtrim($home, '/') . '/.moodle-artisan.json';
         }
 
         if ($moodleRootPath !== null && $moodleRootPath !== '') {
-            $candidates[] = rtrim($moodleRootPath, '/') . '/.martisan.json';
+            $candidates[] = rtrim($moodleRootPath, '/') . '/.moodle-artisan.json';
+        }
+
+        $cwd = getcwd();
+        if ($cwd !== false) {
+            $cwdCandidate = rtrim($cwd, '/') . '/.moodle-artisan.json';
+            if (!in_array($cwdCandidate, $candidates, true)) {
+                $candidates[] = $cwdCandidate;
+            }
         }
 
         $merged = [];

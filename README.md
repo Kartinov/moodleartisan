@@ -1,4 +1,4 @@
-# Moodle Artisan (`martisan`)
+# Moodle Artisan (`moodleartisan`)
 
 [![CI](https://github.com/dkartinov/moodle-artisan/actions/workflows/ci.yml/badge.svg)](https://github.com/dkartinov/moodle-artisan/actions/workflows/ci.yml)
 [![License: GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-blue.svg)](LICENSE)
@@ -29,7 +29,7 @@ Install directly inside your Moodle 5.3+ project root (or a plugin development w
 
 ```bash
 composer require dkartinov/moodle-artisan
-vendor/bin/martisan list
+vendor/bin/moodleartisan list
 ```
 
 > **Tip for Moodle core upgrades:** Because Moodle tracks its root `composer.json` and `composer.lock`, committing the `dkartinov/moodle-artisan` requirement is straightforward, though major Moodle upgrades can occasionally touch `composer.lock`. If that happens, run `git checkout --theirs composer.lock && composer require dkartinov/moodle-artisan` to re-merge cleanly.
@@ -38,14 +38,14 @@ vendor/bin/martisan list
 
 ```bash
 composer require --dev dkartinov/moodle-artisan
-vendor/bin/martisan list
+vendor/bin/moodleartisan list
 ```
 
 ### 3. Global Composer CLI
 
 ```bash
 composer global require dkartinov/moodle-artisan
-martisan list
+moodleartisan list
 ```
 
 *(Ensure Composer's global `vendor/bin` directory is on your `PATH`.)*
@@ -69,7 +69,7 @@ martisan list
 
 Reads `<moodle-root>/lib/components.json` and `public/.../db/subplugins.json` dynamically (with a built-in 45-type Moodle 5.3 fallback map when run outside a Moodle checkout) to scaffold valid boilerplate for all remaining 39 active core plugin types plus installed subplugins (`assignsubmission`, `tiny`, `mfa`, etc.).
 
-Run `vendor/bin/martisan list:types --subplugins` to inspect every discovered type.
+Run `vendor/bin/moodleartisan list:types --subplugins` to inspect every discovered type.
 
 ---
 
@@ -111,10 +111,10 @@ Every generated plugin also ships with an **`AGENTS.md`** file documenting Moodl
 ### Discover plugin types
 
 ```bash
-vendor/bin/martisan list:types
-vendor/bin/martisan list:types --subplugins
-vendor/bin/martisan list:types --tier=tier1
-vendor/bin/martisan list:types --json
+vendor/bin/moodleartisan list:types
+vendor/bin/moodleartisan list:types --subplugins
+vendor/bin/moodleartisan list:types --tier=tier1
+vendor/bin/moodleartisan list:types --json
 ```
 
 ### Scaffold a new plugin (`make:plugin`)
@@ -122,13 +122,13 @@ vendor/bin/martisan list:types --json
 Interactive wizard:
 
 ```bash
-vendor/bin/martisan make:plugin
+vendor/bin/moodleartisan make:plugin
 ```
 
 Non-interactive flags:
 
 ```bash
-vendor/bin/martisan make:plugin \
+vendor/bin/moodleartisan make:plugin \
   --type=local \
   --name=inventory \
   --title="Inventory Manager" \
@@ -157,27 +157,27 @@ Add new layered components inside an existing plugin without regenerating the pl
 
 ```bash
 # Domain service (+ matching PHPUnit test by default; pass --no-with-test to skip)
-vendor/bin/martisan make:service local_inventory order
+vendor/bin/moodleartisan make:service local_inventory order
 
 # Immutable readonly DTO
-vendor/bin/martisan make:dto local_inventory order
+vendor/bin/moodleartisan make:dto local_inventory order
 
 # Moodle 5.3 REST v2 route controller
-vendor/bin/martisan make:route local_inventory orders --method=GET --route-path=/orders
-vendor/bin/martisan make:route local_inventory orders --method=POST --scoped=write --capability=local/inventory:view
+vendor/bin/moodleartisan make:route local_inventory orders --method=GET --route-path=/orders
+vendor/bin/moodleartisan make:route local_inventory orders --method=POST --scoped=write --capability=local/inventory:view
 
 # OAuth2 API scope class
-vendor/bin/martisan make:scope local_inventory write
+vendor/bin/moodleartisan make:scope local_inventory write
 
 # Output presenter (renderable + templatable) and Mustache template
-vendor/bin/martisan make:presenter local_inventory order_list
+vendor/bin/moodleartisan make:presenter local_inventory order_list
 
 # Hook listener class (creates db/hooks.php only if missing; never overwrites an existing db/hooks.php)
-vendor/bin/martisan make:hook local_inventory course_updated
+vendor/bin/moodleartisan make:hook local_inventory course_updated
 
 # PHPUnit test (or --route to extend core\router\route_testcase)
-vendor/bin/martisan make:test local_inventory order_calculator
-vendor/bin/martisan make:test local_inventory orders_api --route
+vendor/bin/moodleartisan make:test local_inventory order_calculator
+vendor/bin/moodleartisan make:test local_inventory orders_api --route
 ```
 
 All `make:*` commands support `--path=<plugin-dir>`, `--moodle-root=<path>`, `--author="..."`, `--dry-run`, and `--force`.

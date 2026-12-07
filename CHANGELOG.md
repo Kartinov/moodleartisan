@@ -8,7 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [0.1.0] - 2026-12-07
 
 ### Added
-- Standalone Composer CLI package (`dkartinov/moodle-artisan`) exposing `bin/martisan` with triple autoload resolution (project, global, and standalone repo).
+- Standalone Composer CLI package (`dkartinov/moodle-artisan`) exposing `bin/moodleartisan` with triple autoload resolution (project, global, and standalone repo).
 - Automatic Moodle 5.3+ root detection (`lib/components.json` + `public/version.php` branch `>= 503`).
 - Dynamic plugin and subplugin discovery via `lib/components.json` and `public/.../db/subplugins.json`, with a 45-type built-in Moodle 5.3 fallback map.
 - `core_component::is_valid_plugin_name()`-compliant Frankenstyle validation including `mod` underscore/subsystem rules and `qtype` reserved names.

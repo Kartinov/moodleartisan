@@ -120,6 +120,33 @@ final class MakePluginCommandTest extends TestCase
         self::assertSame(Command::FAILURE, $code);
     }
 
+
+    public function testInteractiveWizardShowsSixMainTypesWithoutOtherAndDescriptions(): void
+    {
+        $app = new Application();
+        $tester = new CommandTester($app->find('make:plugin'));
+        $outDir = $this->tmpDir . '/interactive_local';
+
+        // Inputs: [0] local, name: interactive_local, [2] hybrid, confirm primary nav: yes
+        $tester->setInputs(['0', 'interactive_local', '2', 'yes']);
+        $code = $tester->execute([
+            '--output' => $outDir,
+        ], ['interactive' => true]);
+
+        $display = $tester->getDisplay();
+        self::assertSame(Command::SUCCESS, $code, $display);
+        self::assertStringContainsString('[0] local', $display);
+        self::assertStringContainsString('[5] report', $display);
+        self::assertStringNotContainsString('[6]', $display);
+        self::assertStringNotContainsString('other (enter any plugin', strtolower($display));
+        self::assertStringContainsString('Server-rendered pages only', $display);
+        self::assertStringContainsString('REST v2 JSON API', $display);
+        self::assertStringContainsString('top menu bar', $display);
+        self::assertFileExists($outDir . '/version.php');
+        self::assertFileExists($outDir . '/db/hooks.php');
+        self::assertFileExists($outDir . '/classes/route/api/example_api.php');
+    }
+
     private function removeDir(string $dir): void
     {
         if (!is_dir($dir)) {

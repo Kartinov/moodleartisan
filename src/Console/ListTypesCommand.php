@@ -16,7 +16,7 @@ use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 
 /**
- * Lists all Moodle 5.3+ plugin and subplugin types supported by martisan.
+ * Lists all Moodle 5.3+ plugin and subplugin types supported by moodleartisan.
  */
 #[AsCommand(
     name: 'list:types',

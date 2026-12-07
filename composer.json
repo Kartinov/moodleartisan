@@ -45,7 +45,7 @@
         }
     },
     "bin": [
-        "bin/martisan"
+        "bin/moodleartisan"
     ],
     "config": {
         "sort-packages": true

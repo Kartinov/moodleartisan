@@ -13,7 +13,7 @@ composer install
 ## Coding Standards & Verification
 
 - Target **PHP 8.3+** with `declare(strict_types=1);` on every file under `src/` and `tests/`.
-- Keep `src/` free of Moodle runtime dependencies so `martisan` works both inside and outside Moodle checkouts.
+- Keep `src/` free of Moodle runtime dependencies so `moodleartisan` works both inside and outside Moodle checkouts.
 - Generated stubs must follow Moodle 5.3+ LTS conventions:
   - GPLv3 Moodle file headers.
   - `defined('MOODLE_INTERNAL') || die();` on internal PHP files.

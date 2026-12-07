@@ -64,7 +64,7 @@ When adding a new feature or page to this plugin:
 - **Security:** Always use `required_param` / `optional_param` with strict `PARAM_*` types, parameterized SQL placeholders (`:param`), `require_sesskey()` on mutating web actions, and `require_capability()` in the narrowest applicable context.
 - **Versioning:** Bump `$plugin->version` in `version.php` whenever you modify `db/access.php`, `db/hooks.php`, `db/install.xml`, `db/upgrade.php`, or `lang/`.
 - **Scaffolding shortcuts (if `moodle-artisan` is installed):**
-  `vendor/bin/martisan make:service|make:dto|make:route|make:scope|make:presenter|make:hook|make:test {{COMPONENT}} <name>`
+  `vendor/bin/moodleartisan make:service|make:dto|make:route|make:scope|make:presenter|make:hook|make:test {{COMPONENT}} <name>`
 
 ---
 

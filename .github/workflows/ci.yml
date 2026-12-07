@@ -38,10 +38,10 @@ jobs:
         if: matrix.deps == 'highest'
         run: composer update --prefer-dist --no-interaction --no-progress
 
-      - name: Check bin/martisan syntax and executable bit
+      - name: Check bin/moodleartisan syntax and executable bit
         run: |
-          test -x bin/martisan
-          php -l bin/martisan
+          test -x bin/moodleartisan
+          php -l bin/moodleartisan
 
       - name: Run PHPStan (level 8)
         run: composer run stan
