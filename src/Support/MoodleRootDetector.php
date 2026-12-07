@@ -104,7 +104,7 @@ final class MoodleRootDetector
         $branch = (int) $branchMatch[1];
         if ($branch < self::MIN_BRANCH) {
             throw new RuntimeException(sprintf(
-                'Unsupported Moodle branch "%d" in "%s". moodle-artisan requires Moodle 5.3+ ($branch >= %d).',
+                'Unsupported Moodle branch "%d" in "%s". moodleartisan requires Moodle 5.3+ ($branch >= %d).',
                 $branch,
                 $rootPath,
                 self::MIN_BRANCH

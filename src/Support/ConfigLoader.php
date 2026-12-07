@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace MoodleArtisan\Support;
 
 /**
- * Reads optional project/user defaults from .moodle-artisan.json.
+ * Reads optional project/user defaults from .moodleartisan.json.
  */
 final class ConfigLoader
 {
@@ -18,16 +18,16 @@ final class ConfigLoader
 
         $home = getenv('HOME');
         if (is_string($home) && $home !== '') {
-            $candidates[] = rtrim($home, '/') . '/.moodle-artisan.json';
+            $candidates[] = rtrim($home, '/') . '/.moodleartisan.json';
         }
 
         if ($moodleRootPath !== null && $moodleRootPath !== '') {
-            $candidates[] = rtrim($moodleRootPath, '/') . '/.moodle-artisan.json';
+            $candidates[] = rtrim($moodleRootPath, '/') . '/.moodleartisan.json';
         }
 
         $cwd = getcwd();
         if ($cwd !== false) {
-            $cwdCandidate = rtrim($cwd, '/') . '/.moodle-artisan.json';
+            $cwdCandidate = rtrim($cwd, '/') . '/.moodleartisan.json';
             if (!in_array($cwdCandidate, $candidates, true)) {
                 $candidates[] = $cwdCandidate;
             }
@@ -72,6 +72,6 @@ final class ConfigLoader
             return strtolower(trim($config['vendor']));
         }
 
-        return 'dkartinov';
+        return 'kartinov';
     }
 }

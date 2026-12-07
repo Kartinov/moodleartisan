@@ -26,7 +26,7 @@ defined('MOODLE_INTERNAL') || die();
 
 $string['coursecount'] = 'Total courses';
 $string['generatedat'] = 'Generated at';
-$string['introtext'] = 'Administrative tool generated with moodle-artisan for Moodle 5.3+.';
+$string['introtext'] = 'Administrative tool generated with moodleartisan for Moodle 5.3+.';
 $string['{{NAME}}:view'] = 'View {{TITLE}} admin tool';
 $string['pluginname'] = '{{TITLE}}';
 $string['privacy:metadata'] = 'The {{TITLE}} admin tool does not store any personal data.';

@@ -6,7 +6,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/dkartinov/moodle-artisan/actions/workflows/ci.yml"><img src="https://github.com/dkartinov/moodle-artisan/actions/workflows/ci.yml/badge.svg" alt="CI Status"></a>
+  <a href="https://github.com/Kartinov/moodleartisan/actions/workflows/ci.yml"><img src="https://github.com/Kartinov/moodleartisan/actions/workflows/ci.yml/badge.svg" alt="CI Status"></a>
   <a href="composer.json"><img src="https://img.shields.io/badge/PHP-%5E8.3-777BB4?style=flat" alt="PHP 8.3+"></a>
   <a href="composer.json"><img src="https://img.shields.io/badge/Moodle-5.3%2B%20LTS-F98012?style=flat" alt="Moodle 5.3+ LTS"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0--or--later-blue?style=flat" alt="License"></a>
@@ -40,7 +40,7 @@ Building a Moodle plugin shouldn't start with copying old folders and wiring the
 **1. Install** in your Moodle root:
 
 ```bash
-composer require dkartinov/moodle-artisan
+composer require kartinov/moodleartisan
 ```
 
 **2. Run the wizard:**
@@ -60,8 +60,8 @@ php admin/cli/purge_caches.php
 <summary><strong>Preview the interactive wizard</strong></summary>
 
 ```text
-moodle-artisan — Moodle 5.3+ Plugin Generator
-=============================================
+moodleartisan — Moodle 5.3+ Plugin Generator
+============================================
 
  Moodle root: /var/www/moodle (5.3.2)
 
@@ -103,19 +103,19 @@ Select architecture mode [hybrid]:
 
 **Dev dependency:**
 ```bash
-composer require --dev dkartinov/moodle-artisan
+composer require --dev kartinov/moodleartisan
 vendor/bin/moodleartisan list
 ```
 
 **Global CLI:**
 ```bash
-composer global require dkartinov/moodle-artisan
+composer global require kartinov/moodleartisan
 moodleartisan list
 ```
 
 **Moodle core upgrade tip:** Moodle tracks `composer.json` and `composer.lock`. If a core upgrade causes a lockfile conflict, re-apply cleanly:
 ```bash
-git checkout --theirs composer.lock && composer require dkartinov/moodle-artisan
+git checkout --theirs composer.lock && composer require kartinov/moodleartisan
 ```
 
 </details>
@@ -225,9 +225,9 @@ All `make:*` commands accept `--path=<dir>`, `--moodle-root=<path>`, `--author="
 </details>
 
 <details>
-<summary><strong>Default config (<code>.moodle-artisan.json</code>)</strong></summary>
+<summary><strong>Default config (<code>.moodleartisan.json</code>)</strong></summary>
 
-Drop a `.moodle-artisan.json` file in your home directory, Moodle root, or working directory so you don't repeat `--author` and `--vendor`:
+Drop a `.moodleartisan.json` file in your home directory, Moodle root, or working directory so you don't repeat `--author` and `--vendor`:
 
 ```json
 {

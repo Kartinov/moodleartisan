@@ -1,12 +1,12 @@
 # Contributing to Moodle Artisan
 
-Thank you for your interest in contributing to `dkartinov/moodle-artisan`!
+Thank you for your interest in contributing to `kartinov/moodleartisan`!
 
 ## Setup
 
 ```bash
-git clone https://github.com/dkartinov/moodle-artisan.git
-cd moodle-artisan
+git clone https://github.com/Kartinov/moodleartisan.git
+cd moodleartisan
 composer install
 ```
 

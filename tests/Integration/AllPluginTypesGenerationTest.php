@@ -60,7 +60,7 @@ final class AllPluginTypesGenerationTest extends TestCase
                         withTests: true,
                         withComposer: true,
                         author: 'Dimche Kartinov <dimchekartinov@gmail.com>',
-                        composerVendor: 'dkartinov',
+                        composerVendor: 'kartinov',
                         version: '2026120700',
                     );
 
@@ -114,7 +114,7 @@ final class AllPluginTypesGenerationTest extends TestCase
                 withTests: false,
                 withComposer: false,
                 author: 'Dimche Kartinov <dimchekartinov@gmail.com>',
-                composerVendor: 'dkartinov',
+                composerVendor: 'kartinov',
                 version: '2026120700',
             );
 

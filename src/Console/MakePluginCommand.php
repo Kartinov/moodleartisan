@@ -94,7 +94,7 @@ final class MakePluginCommand extends Command
         $config = $this->configLoader->load($moodleRoot?->rootPath);
 
         if ($interactive) {
-            $io->title('moodle-artisan — Moodle 5.3+ Plugin Generator');
+            $io->title('moodleartisan — Moodle 5.3+ Plugin Generator');
             if ($moodleRoot !== null) {
                 $io->text(sprintf('Moodle root: <info>%s</info> (%s)', $moodleRoot->rootPath, $moodleRoot->release));
             } else {

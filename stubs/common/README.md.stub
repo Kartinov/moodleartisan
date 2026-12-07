@@ -1,6 +1,6 @@
 # {{TITLE}} (`{{COMPONENT}}`)
 
-A Moodle 5.3+ LTS `{{TYPE}}` plugin scaffolded with [`dkartinov/moodle-artisan`](https://github.com/dkartinov/moodle-artisan).
+A Moodle 5.3+ LTS `{{TYPE}}` plugin scaffolded with [`kartinov/moodleartisan`](https://github.com/Kartinov/moodleartisan).
 
 - **Component:** `{{COMPONENT}}`
 - **Path:** `{{RELATIVE_PATH}}`

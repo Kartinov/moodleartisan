@@ -38,7 +38,7 @@ final class MakePluginCommandTest extends TestCase
             '--mode' => 'hybrid',
             '--nav' => true,
             '--author' => 'Dimche Kartinov <dimchekartinov@gmail.com>',
-            '--vendor' => 'dkartinov',
+            '--vendor' => 'kartinov',
             '--output' => $outDir,
         ], ['interactive' => false]);
 

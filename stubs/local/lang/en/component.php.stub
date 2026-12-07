@@ -26,7 +26,7 @@ defined('MOODLE_INTERNAL') || die();
 
 $string['coursecount'] = 'Total courses';
 $string['generatedat'] = 'Generated at';
-$string['introtext'] = 'Overview page generated with moodle-artisan for Moodle 5.3+.';
+$string['introtext'] = 'Overview page generated with moodleartisan for Moodle 5.3+.';
 $string['{{NAME}}:view'] = 'View {{TITLE}}';
 $string['pluginname'] = '{{TITLE}}';
 $string['privacy:metadata'] = 'The {{TITLE}} plugin does not store any personal data.';

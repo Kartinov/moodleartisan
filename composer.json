@@ -1,5 +1,5 @@
 {
-    "name": "dkartinov/moodle-artisan",
+    "name": "kartinov/moodleartisan",
     "description": "Artisan-style CLI plugin scaffolding framework for Moodle 5.3+ LTS with Laravel-inspired layering and embedded AGENTS.md rules",
     "license": "GPL-3.0-or-later",
     "type": "library",
@@ -12,10 +12,10 @@
         "generator",
         "moodle-5"
     ],
-    "homepage": "https://github.com/dkartinov/moodle-artisan",
+    "homepage": "https://github.com/Kartinov/moodleartisan",
     "support": {
-        "issues": "https://github.com/dkartinov/moodle-artisan/issues",
-        "source": "https://github.com/dkartinov/moodle-artisan"
+        "issues": "https://github.com/Kartinov/moodleartisan/issues",
+        "source": "https://github.com/Kartinov/moodleartisan"
     },
     "authors": [
         {

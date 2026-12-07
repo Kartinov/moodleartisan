@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to `dkartinov/moodle-artisan` will be documented in this file.
+All notable changes to `kartinov/moodleartisan` will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
@@ -8,7 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [0.1.0] - 2026-12-07
 
 ### Added
-- Standalone Composer CLI package (`dkartinov/moodle-artisan`) exposing `bin/moodleartisan` with triple autoload resolution (project, global, and standalone repo).
+- Standalone Composer CLI package (`kartinov/moodleartisan`) exposing `bin/moodleartisan` with triple autoload resolution (project, global, and standalone repo).
 - Automatic Moodle 5.3+ root detection (`lib/components.json` + `public/version.php` branch `>= 503`).
 - Dynamic plugin and subplugin discovery via `lib/components.json` and `public/.../db/subplugins.json`, with a 45-type built-in Moodle 5.3 fallback map.
 - `core_component::is_valid_plugin_name()`-compliant Frankenstyle validation including `mod` underscore/subsystem rules and `qtype` reserved names.
@@ -24,5 +24,5 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Output modes: in-place Moodle checkout, `--output=<dir>` standalone mode, `--zip=<file.zip>` Moodle-installable archive, `--dry-run`, and `--force`.
 - Incremental sub-generators: `make:service`, `make:dto`, `make:route`, `make:scope`, `make:presenter`, `make:hook`, `make:test`.
 - Embedded `AGENTS.md` architecture rulebook and `null_provider` GDPR privacy stubs inside every generated plugin.
-- `.moodle-artisan.json` project config loader.
+- `.moodleartisan.json` project config loader.
 - PHPStan level 8 static analysis, PHPUnit 11 unit + integration test suite, and GitHub Actions CI workflow.

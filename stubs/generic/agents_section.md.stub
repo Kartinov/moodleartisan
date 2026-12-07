@@ -1,6 +1,6 @@
 ## 5. Plugin Type Contract (`{{TYPE}}` — Tier 3 Generic Skeleton)
 
-This plugin was scaffolded with `moodle-artisan`'s generic registry skeleton so you have a valid, layered Moodle 5.3 starting point without guessed abstract signatures.
+This plugin was scaffolded with `moodleartisan`'s generic registry skeleton so you have a valid, layered Moodle 5.3 starting point without guessed abstract signatures.
 {{#SUBPLUGIN}}
 - **Subplugin parent component:** `{{PARENT_COMPONENT}}`
 {{/SUBPLUGIN}}
