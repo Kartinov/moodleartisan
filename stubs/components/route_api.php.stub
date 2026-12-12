@@ -26,6 +26,9 @@ declare(strict_types=1);
 
 namespace {{COMPONENT}}\route\api;
 
+{{#HAS_CAP}}
+use core\exception\access_denied_exception;
+{{/HAS_CAP}}
 use core\router\require_login;
 use core\router\route;
 use core\router\schema\response\payload_response;
@@ -73,7 +76,14 @@ final class {{STEM}}_api {
         ResponseInterface $response,
     ): payload_response {
 {{#HAS_CAP}}
-        require_capability('{{VIEW_CAPABILITY}}', \context_system::instance());
+        if (!has_capability('{{VIEW_CAPABILITY}}', \context_system::instance())) {
+            throw new access_denied_exception(
+                'nopermissions',
+                'error',
+                '',
+                get_capability_string('{{VIEW_CAPABILITY}}'),
+            );
+        }
 {{/HAS_CAP}}
 
         // TODO: Resolve your Domain Service via \core\di::get(...) and pass validated inputs.

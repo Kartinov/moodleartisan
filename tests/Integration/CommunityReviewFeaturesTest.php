@@ -49,6 +49,9 @@ final class CommunityReviewFeaturesTest extends TestCase
         $modRoute = (string) file_get_contents($modDir . '/classes/route/api/example_api.php');
         self::assertStringContainsString('path_coursemodule', $modRoute);
         self::assertStringContainsString('\context_module::instance($cm->id)', $modRoute);
+        self::assertStringContainsString('access_denied_exception', $modRoute);
+        self::assertStringContainsString("has_capability('mod/quizhelper:view', \$context)", $modRoute);
+        self::assertStringNotContainsString('require_capability', $modRoute);
         self::assertStringNotContainsString('context_system', $modRoute);
 
         // Task 01 + 11: Mod External API uses cmid + context_module
@@ -133,6 +136,9 @@ final class CommunityReviewFeaturesTest extends TestCase
         $reportRoute = (string) file_get_contents($reportDir . '/classes/route/api/example_api.php');
         self::assertStringContainsString('path_course', $reportRoute);
         self::assertStringContainsString('$coursecontext', $reportRoute);
+        self::assertStringContainsString('access_denied_exception', $reportRoute);
+        self::assertStringContainsString("has_capability('report/audit:view', \$coursecontext)", $reportRoute);
+        self::assertStringNotContainsString('require_capability', $reportRoute);
         self::assertStringNotContainsString('context_system', $reportRoute);
 
         $vCode = $validate->execute(['target' => $reportDir, '--strict' => true]);

@@ -26,6 +26,9 @@ declare(strict_types=1);
 
 namespace {{COMPONENT}}\route\api;
 
+{{#HAS_VIEW_CAP}}
+use core\exception\access_denied_exception;
+{{/HAS_VIEW_CAP}}
 use core\router\require_login;
 use core\router\route;
 use core\router\schema\response\payload_response;
@@ -73,7 +76,14 @@ final class example_api {
         global $USER;
 
 {{#HAS_VIEW_CAP}}
-        require_capability('{{VIEW_CAPABILITY}}', \context_system::instance());
+        if (!has_capability('{{VIEW_CAPABILITY}}', \context_system::instance())) {
+            throw new access_denied_exception(
+                'nopermissions',
+                'error',
+                '',
+                get_capability_string('{{VIEW_CAPABILITY}}'),
+            );
+        }
 {{/HAS_VIEW_CAP}}
 
         $service = \core\di::get(example_service::class);

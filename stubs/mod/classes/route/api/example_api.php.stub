@@ -26,6 +26,7 @@ declare(strict_types=1);
 
 namespace {{COMPONENT}}\route\api;
 
+use core\exception\access_denied_exception;
 use core\router\parameters\path_coursemodule;
 use core\router\require_login;
 use core\router\route;
@@ -87,7 +88,14 @@ final class example_api {
         require_login($course, true, $cm);
 
         $context = \context_module::instance($cm->id);
-        require_capability('mod/{{NAME}}:view', $context);
+        if (!has_capability('mod/{{NAME}}:view', $context)) {
+            throw new access_denied_exception(
+                'nopermissions',
+                'error',
+                '',
+                get_capability_string('mod/{{NAME}}:view'),
+            );
+        }
 
         $service = \core\di::get(example_service::class);
         $summary = $service->get_summary((int) $USER->id);

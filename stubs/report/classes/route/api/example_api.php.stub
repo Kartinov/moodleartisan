@@ -26,6 +26,7 @@ declare(strict_types=1);
 
 namespace {{COMPONENT}}\route\api;
 
+use core\exception\access_denied_exception;
 use core\router\parameters\path_course;
 use core\router\require_login;
 use core\router\route;
@@ -83,7 +84,14 @@ final class example_api {
     ): payload_response {
         global $USER;
 
-        require_capability('report/{{NAME}}:view', $coursecontext);
+        if (!has_capability('report/{{NAME}}:view', $coursecontext)) {
+            throw new access_denied_exception(
+                'nopermissions',
+                'error',
+                '',
+                get_capability_string('report/{{NAME}}:view'),
+            );
+        }
 
         $service = \core\di::get(example_service::class);
         $summary = $service->get_summary((int) $USER->id);

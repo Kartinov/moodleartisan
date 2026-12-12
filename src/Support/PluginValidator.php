@@ -226,7 +226,7 @@ final class PluginValidator
         if (
             in_array($pluginType, ['mod', 'report'], true)
             && (str_starts_with($relPath, 'classes/route/') || str_starts_with($relPath, 'classes/external/'))
-            && str_contains($content, 'require_capability')
+            && (str_contains($content, 'require_capability') || str_contains($content, 'has_capability'))
             && preg_match('/\\\\?(?:core\\\\context\\\\system|context_system)::instance\s*\(/', $content) === 1
         ) {
             $errors[] = sprintf(
