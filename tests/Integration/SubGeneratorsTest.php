@@ -116,7 +116,10 @@ final class SubGeneratorsTest extends TestCase
             'name' => 'course_updated',
             '--path' => $this->pluginDir,
         ]));
-        self::assertSame($originalHooks, (string) file_get_contents($this->pluginDir . '/db/hooks.php'));
+        $updatedHooks = (string) file_get_contents($this->pluginDir . '/db/hooks.php');
+        self::assertStringContainsString('extend_primary_navigation', $updatedHooks);
+        self::assertStringContainsString('course_updated_listener', $updatedHooks);
+        $this->assertPhpValid($this->pluginDir . '/db/hooks.php');
 
         // make:test (unit + route)
         $test = new CommandTester($this->app->find('make:test'));
@@ -153,7 +156,7 @@ final class SubGeneratorsTest extends TestCase
     {
         $output = [];
         $exit = 0;
-        exec('php -l ' . escapeshellarg($file) . ' 2>&1', $output, $exit);
+        exec(escapeshellarg(PHP_BINARY) . ' -l ' . escapeshellarg($file) . ' 2>&1', $output, $exit);
         self::assertSame(0, $exit, implode("\n", $output));
     }
 

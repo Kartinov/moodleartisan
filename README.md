@@ -1,290 +1,180 @@
-<h1 align="center">Moodle Artisan</h1>
+# MoodleArtisan (`kartinov/moodleartisan`)
 
-<p align="center">
-  <strong>Scaffold clean Moodle 5.3+ plugins in seconds.</strong><br>
-  Everything you need to start building — zero boilerplate, zero lock-in.
-</p>
+[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](./LICENSE)
+[![PHP >= 8.3](https://img.shields.io/badge/PHP-%3E%3D8.3-777BB4.svg)](https://www.php.net/)
+[![Moodle 4.5 / 5.1 / 5.3+ LTS](https://img.shields.io/badge/Moodle-4.5%20%7C%205.1%20%7C%205.3%2B-F98012.svg)](https://moodle.org/)
 
-<p align="center">
-  <a href="https://github.com/Kartinov/moodleartisan/actions/workflows/ci.yml"><img src="https://github.com/Kartinov/moodleartisan/actions/workflows/ci.yml/badge.svg" alt="CI Status"></a>
-  <a href="composer.json"><img src="https://img.shields.io/badge/PHP-%5E8.3-777BB4?style=flat" alt="PHP 8.3+"></a>
-  <a href="composer.json"><img src="https://img.shields.io/badge/Moodle-5.3%2B%20LTS-F98012?style=flat" alt="Moodle 5.3+ LTS"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0--or--later-blue?style=flat" alt="License"></a>
-</p>
-
-<p align="center">
-  <a href="#quick-start">Quick Start</a> &middot;
-  <a href="#plugin-types">Plugin Types</a> &middot;
-  <a href="#commands">Commands</a> &middot;
-  <a href="#architecture">Architecture</a> &middot;
-  <a href="#contributing">Contributing</a>
-</p>
+An interactive and scriptable CLI scaffolding, component generation, and static validation tool for **Moodle 4.5, 5.1, and 5.3+ LTS** plugins — designed to help Moodle developers and their AI coding agents quick-start clean, secure, standards-compliant plugins.
 
 ---
 
-## Why Moodle Artisan?
+## Why MoodleArtisan?
 
-Building a Moodle plugin shouldn't start with copying old folders and wiring the same files by hand. Moodle Artisan brings the simplicity of Laravel Artisan to **Moodle 5.3+ LTS**:
+Starting a Moodle plugin shouldn't mean copying outdated boilerplate and manually wiring boilerplate files. MoodleArtisan gives developers and AI agents a fast, repeatable starting point:
 
-- **The structure you know.** Services, readonly DTOs, presenters, Mustache templates, and REST v2 routes — cleanly separated from the first file.
-- **100% native Moodle.** Generated plugins rely only on Moodle 5.3 core (`\core\di`, REST v2 router, Hooks API, Privacy API). Remove the CLI anytime with zero runtime impact.
-- **Ready for AI agents.** Every plugin includes an `AGENTS.md` rulebook documenting its conventions, boundaries, and CLI checks.
-- **Fast and focused.** One interactive wizard for the 6 main plugin types, plus incremental `make:*` generators as your plugin grows.
+- **All Moodle core plugin types & discovered subplugins** — first-class Tier 1 scaffolds for `local`, `block`, `theme` (Boost child), `mod` (activity module), `tool`, and `report`, plus live discovery of installed subplugins (`tiny`, `assignsubmission`, `logstore`, etc.).
+- **Two architecture profiles (`--profile=layered` or `--profile=minimal`)** — start lightweight with traditional Moodle conventions (`minimal`), or adopt clean Service / DTO / Presenter / API layering (`layered`) for richer plugins.
+- **Contextual Moodle security out of the box** — activity modules (`mod`) enforce `path_coursemodule` + `require_login($course, true, $cm)` + `\context_module::instance($cm->id)`; course reports (`report`) enforce `path_course` + `\context_course::instance($course->id)`; example services use Moodle's Enrolment API (`enrol_get_all_users_courses()`).
+- **Choice of API transport (`--transport=rest|ajax|both`)** — supports Moodle 5.1+ REST v2 Router (`classes/route/api/`), traditional Moodle External API (`classes/external/` + `db/services.php` + `core/ajax`), or both, with real Moodle AMD ES modules (`amd/src/main.js` + `amd/build/main.min.js`) and `{{uniqid}}` instance scoping.
+- **Production-ready `mod` activity modules** — includes `db/install.xml`, `db/upgrade.php`, `backup/moodle2/` backup & restore classes, `course_module_viewed` event, Mustache `index_page` + `view_page`, PHPUnit data generator (`tests/generator/lib.php`), and optional `--mod-features` (`completion`, `gradebook`, `groups`, `calendar`, `files`, `reset`, `behat`, `privacy_data`).
+- **19 incremental `make:*` sub-generators** — non-destructively extend existing plugins with Moodle tasks, events, observers, external APIs, forms, settings, capabilities, upgrade savepoints, generators, privacy providers, backup classes, Report Builder entities/datasources, services, DTOs, presenters, routes, scopes, hooks, and tests.
+- **Multi-version Moodle & PHP targeting** — target `--moodle=4.5|5.1|5.3` and `--php=8.1|8.2|8.3`, choose `--property-style=promoted|explicit`, and auto-switch PHPUnit `#[CoversClass]` vs `@covers`.
+- **Built-in `validate` & `moodle-plugin-ci` workflow** — every scaffold ships with `LICENSE` (GPLv3), `.github/workflows/moodle-ci.yml`, alphabetically sorted AMOS-safe language files, and can be checked locally with `moodleartisan validate`.
+- **AI-agent native (`AGENTS.md`, JSON blueprints, `--format=json`, and `mcp:serve`)** — ships a database-agnostic `AGENTS.md` rulebook inside each plugin, supports reusable JSON blueprints, machine-readable JSON output, and a built-in stdio Model Context Protocol (MCP) server.
+
+---
+
+## Installation
+
+### Inside a Moodle project (recommended)
+
+```bash
+composer require --dev kartinov/moodleartisan
+```
+
+### Globally via Composer
+
+```bash
+composer global require kartinov/moodleartisan
+```
 
 ---
 
 ## Quick Start
 
-**Requirements:** PHP `8.3+`, Composer `2.5+`, Moodle `5.3+ LTS` *(optional for `--output` and `--zip`)*.
-
-**1. Install** in your Moodle root:
-
-```bash
-composer require kartinov/moodleartisan
-```
-
-**2. Run the wizard:**
+### Interactive Wizard
 
 ```bash
 vendor/bin/moodleartisan make:plugin
 ```
 
-**3. Activate in Moodle:**
+The wizard guides you through plugin type, short name, architecture profile (`layered` vs `minimal`), mode (`ssr`, `api`, `hybrid`), navigation hook, and copyright author (automatically seeded from your local `git config` or `.moodleartisan.json`).
+
+### Non-Interactive / Scripted Examples
 
 ```bash
-php admin/cli/upgrade.php --non-interactive
-php admin/cli/purge_caches.php
+# Minimal local plugin following traditional Moodle conventions
+vendor/bin/moodleartisan make:plugin --type=local --name=quicklink --profile=minimal --no-interaction
+
+# Hybrid local plugin using Moodle External API (core/ajax) + AMD JS
+vendor/bin/moodleartisan make:plugin --type=local --name=coursestats --mode=hybrid --transport=ajax --no-interaction
+
+# Full-featured activity module with backup, events, completion, groups, and Behat
+vendor/bin/moodleartisan make:plugin --type=mod --name=studyguide --mode=hybrid \
+  --mod-features=backup,events,generator,completion,groups,reset,behat --no-interaction
+
+# Moodle 4.5 LTS plugin compatible with PHP 8.1 and classic non-public/ layout
+vendor/bin/moodleartisan make:plugin --type=local --name=legacybridge --moodle=4.5 --php=8.1 --property-style=explicit --no-interaction
+
+# Multi-language scaffold with Portuguese (Brazil) and Spanish skeletons
+vendor/bin/moodleartisan make:plugin --type=local --name=greeter --langs=en,pt_br,es --no-interaction
+
+# Standalone ZIP export (no Moodle installation required)
+vendor/bin/moodleartisan make:plugin --type=block --name=mywidget --zip=./mywidget.zip --no-interaction
 ```
-
-<details>
-<summary><strong>Preview the interactive wizard</strong></summary>
-
-```text
-moodleartisan — Moodle 5.3+ Plugin Generator
-============================================
-
- Moodle root: /var/www/moodle (5.3.2)
-
-Select plugin type [local]:
-  [0] local  — General-purpose plugin (custom pages, hooks, APIs)
-  [1] block  — Dashboard or course sidebar widget
-  [2] theme  — Boost child theme (custom SCSS and styling)
-  [3] mod    — Course activity module (own DB table, shown in activity chooser)
-  [4] tool   — Admin tool page (under Site administration -> General)
-  [5] report — Course or site report (under Course -> Reports)
-
- Enter number or name [0]:
- > 0
-
- Short plugin name (lowercase letters, digits, single underscores):
- > inventory
-
-Select architecture mode [hybrid]:
-  [0] ssr    — Server-rendered pages only (PHP + Mustache templates, no REST API)
-  [1] api    — REST v2 JSON API focused (/api/rest/v2/<component>/...)
-  [2] hybrid — Both server-rendered pages AND REST v2 JSON API (recommended)
-
- Enter number or name [2]:
- > 2
-
- Primary Navigation is Moodle's top menu bar (Home, Dashboard, My courses, Site administration).
- Choose "yes" to generate db/hooks.php + classes/hook_listener.php and show a link there for authorized users.
-
- Add a link to Primary Navigation? (yes/no) [yes]:
- > yes
-
- [OK] Scaffolded local_inventory (TIER1, mode: hybrid)
-```
-
-</details>
-
-<details>
-<summary><strong>Other install options (dev, global, upgrade tip)</strong></summary>
-
-**Dev dependency:**
-```bash
-composer require --dev kartinov/moodleartisan
-vendor/bin/moodleartisan list
-```
-
-**Global CLI:**
-```bash
-composer global require kartinov/moodleartisan
-moodleartisan list
-```
-
-**Moodle core upgrade tip:** Moodle tracks `composer.json` and `composer.lock`. If a core upgrade causes a lockfile conflict, re-apply cleanly:
-```bash
-git checkout --theirs composer.lock && composer require kartinov/moodleartisan
-```
-
-</details>
 
 ---
 
-## Plugin Types
+## Incremental Sub-Generators (`make:*`)
 
-Pick any of the **6 main plugin types** in the wizard:
+All `make:*` commands locate your plugin automatically (or via `--path=<dir>`), support `--dry-run`, `--force`, and `--format=json`, and safely merge into existing `lang/en/*.php` and `db/*.php` files without overwriting custom code.
 
-| # | Type | Location | What you get |
-| :-: | :--- | :--- | :--- |
-| `0` | **`local`** | `public/local/<name>` | Custom page, capability, optional top menu bar link (`db/hooks.php`), REST v2 API |
-| `1` | **`block`** | `public/blocks/<name>` | Dashboard/course widget, `addinstance` + `myaddinstance` capabilities, REST v2 API |
-| `2` | **`theme`** | `public/theme/<name>` | Boost child theme with `scss/pre.scss` and `scss/post.scss` callbacks |
-| `3` | **`mod`** | `public/mod/<name>` | Activity module, XMLDB `install.xml`, thin `lib.php`, CRUD service, `mod_form.php`, `monologo.svg` |
-| `4` | **`tool`** | `public/admin/tool/<name>` | Admin page under *Site administration → General*, capability, REST v2 API |
-| `5` | **`report`** | `public/report/<name>` | Course report with navigation hook under *Course → Reports* |
-
-<details>
-<summary><strong>Copy-paste one-liners for all 6 types</strong></summary>
-
-```bash
-# 0. Local plugin (with top menu link + REST v2 API)
-vendor/bin/moodleartisan make:plugin --type=local --name=inventory --title="Inventory" --mode=hybrid --nav
-
-# 1. Block plugin
-vendor/bin/moodleartisan make:plugin --type=block --name=quickstats --title="Quick Stats" --mode=hybrid
-
-# 2. Boost child theme (verify CSS: php admin/cli/build_theme_css.php --themes=campus)
-vendor/bin/moodleartisan make:plugin --type=theme --name=campus --title="Campus Theme" --mode=none
-
-# 3. Activity module (lowercase letters & digits only — no underscores)
-vendor/bin/moodleartisan make:plugin --type=mod --name=flashcards --title="Flashcards" --mode=ssr
-
-# 4. Admin tool
-vendor/bin/moodleartisan make:plugin --type=tool --name=bulksync --title="Bulk Sync" --mode=hybrid
-
-# 5. Course report
-vendor/bin/moodleartisan make:plugin --type=report --name=health --title="Course Health" --mode=ssr
-```
-
-</details>
-
-<details>
-<summary><strong>Need another Moodle plugin or subplugin type?</strong></summary>
-
-Moodle Artisan also discovers all remaining **39 active Moodle 5.3 core types** and installed **subplugins** (`assignsubmission`, `tiny`, `factor`, etc.) via `lib/components.json`.
-
-```bash
-# List every discovered type
-vendor/bin/moodleartisan list:types --subplugins
-
-# Scaffold any type via --type
-vendor/bin/moodleartisan make:plugin --type=auth --name=customsso --mode=none
-```
-
-</details>
+| Command | Generates / Updates |
+|---|---|
+| `make:service <component> <name>` | `classes/service/<name>_service.php` (+ optional PHPUnit test) |
+| `make:dto <component> <name>` | `classes/dto/<name>_dto.php` |
+| `make:presenter <component> <name>` | `classes/output/<name>_page.php` + `templates/<name>_page.mustache` |
+| `make:route <component> <name>` | `classes/route/api/<name>_api.php` (REST v2) |
+| `make:scope <component> <name>` | `classes/route/scope/<name>.php` + merges `lang/en/*.php` |
+| `make:hook <component> <name>` | `classes/hook/<name>_listener.php` + safely appends `db/hooks.php` |
+| `make:test <component> <name>` | `tests/<name>_test.php` (or `--route` for `route_testcase`) |
+| `make:task <component> <name>` | `classes/task/<name>.php` (`--adhoc` optional) + `db/tasks.php` + lang |
+| `make:event <component> <name>` | `classes/event/<name>.php` + lang |
+| `make:observer <component> <name>` | `classes/<name>.php` + safely appends `db/events.php` |
+| `make:external <component> <name>` | `classes/external/<name>.php` + safely appends `db/services.php` |
+| `make:form <component> <name>` | `classes/form/<name>.php` (`\moodleform`) |
+| `make:settings <component>` | `settings.php` + merges starter setting strings |
+| `make:capability <component> <cap>` | Safely appends `db/access.php` + merges capability string |
+| `make:upgrade <component>` | Creates `db/upgrade.php` or appends savepoint step (`--target-version`) |
+| `make:generator <component>` | `tests/generator/lib.php` (`testing_module_generator` or `component_generator_base`) |
+| `make:privacy <component>` | `classes/privacy/provider.php` (`--mode=null\|userdata`) + lang |
+| `make:backup <component>` | `backup/moodle2/` task & stepslib classes for `mod` plugins |
+| `make:report <component> <name>` | Report Builder entity + datasource + lang |
 
 ---
 
-## Commands
+## Validation, Blueprints, and AI Agent Integration
 
-Start with `make:plugin`, then add pieces as your plugin grows.
-
-| Command | Creates |
-| :--- | :--- |
-| `make:plugin` | Full plugin scaffold (interactive wizard or flags) |
-| `make:service` | Domain service in `classes/service/` (+ PHPUnit test) |
-| `make:dto` | Immutable `readonly` DTO in `classes/dto/` |
-| `make:route` | Moodle 5.3 REST v2 API controller in `classes/route/api/` |
-| `make:scope` | OAuth2 API scope in `classes/route/scope/` |
-| `make:presenter` | Output presenter in `classes/output/` + Mustache template |
-| `make:hook` | Hook listener class *(never overwrites an existing `db/hooks.php`)* |
-| `make:test` | PHPUnit test (`--route` for REST v2 API tests) |
-| `list:types` | All supported plugin & subplugin types (`--json`, `--tier=tier1`) |
-
-<details>
-<summary><strong>Examples for incremental <code>make:*</code> commands</strong></summary>
+### Static Validation
 
 ```bash
-vendor/bin/moodleartisan make:service   local_inventory order
-vendor/bin/moodleartisan make:dto       local_inventory order
-vendor/bin/moodleartisan make:scope     local_inventory read_orders
-vendor/bin/moodleartisan make:route     local_inventory orders --method=GET --route-path=/orders
-vendor/bin/moodleartisan make:presenter local_inventory order_list
-vendor/bin/moodleartisan make:hook      local_inventory course_updated
-vendor/bin/moodleartisan make:test      local_inventory calculator
-vendor/bin/moodleartisan make:test      local_inventory orders_api --route
+vendor/bin/moodleartisan validate public/mod/studyguide
+vendor/bin/moodleartisan validate local_coursestats --strict --format=json
 ```
 
-All `make:*` commands accept `--path=<dir>`, `--moodle-root=<path>`, `--author="..."`, `--dry-run`, and `--force`.
+Checks `php -l`, `version.php`, `LICENSE`, Privacy API provider, alphabetically sorted `lang/en/*.php` (`pluginname` & `privacy:metadata`), GPL headers & `@package`, XML validity (`db/install.xml`), Mustache `@template` + `Example context (json)`, JSON files, AMD `src`/`build` pairing, `mod` `db/upgrade.php`, and contextual capability checks on `mod`/`report` REST routes.
 
-</details>
+### JSON Blueprints
 
-<details>
-<summary><strong>Output flags (standalone folder, ZIP export, dry run)</strong></summary>
+Save and replay plugin configurations across teams or CI pipelines:
 
-| Flag | What it does |
-| :--- | :--- |
-| `--dry-run` | Preview files without writing anything |
-| `--output=<dir>` | Generate into any folder — no Moodle install needed |
-| `--zip=<file.zip>` | Export a Moodle-installable `<name>/version.php` ZIP *(requires `ext-zip`)* |
-| `--moodle-root=<path>` | Target a specific Moodle 5.3+ directory |
-| `--force` | Overwrite existing files |
+```bash
+vendor/bin/moodleartisan make:plugin --type=mod --name=studyguide --save-blueprint=studyguide.blueprint.json --no-interaction
+vendor/bin/moodleartisan make:plugin --blueprint=studyguide.blueprint.json --output=./out/studyguide --no-interaction
+```
 
-</details>
+### MCP Server (`mcp:serve`)
 
-<details>
-<summary><strong>Default config (<code>.moodleartisan.json</code>)</strong></summary>
-
-Drop a `.moodleartisan.json` file in your home directory, Moodle root, or working directory so you don't repeat `--author` and `--vendor`:
+Expose `list_types`, `scaffold_plugin`, `make_component`, and `validate_plugin` directly to MCP-compatible AI coding assistants over stdio:
 
 ```json
 {
-  "author": "Your Name <you@example.com>",
-  "vendor": "yourvendor"
+  "mcpServers": {
+    "moodleartisan": {
+      "command": "php",
+      "args": ["vendor/bin/moodleartisan", "mcp:serve"]
+    }
+  }
 }
 ```
 
-</details>
+### Project Configuration (`.moodleartisan.json`)
 
-<details>
-<summary><strong>Safely removing a generated plugin</strong></summary>
+Create `.moodleartisan.json` at your Moodle root to store team defaults (falls back to `git config user.name` / `user.email`):
 
-Always uninstall from Moodle's database **before** deleting the folder:
-
-```bash
-php admin/cli/uninstall_plugins.php --plugins=local_inventory --run
-rm -rf public/local/inventory
-php admin/cli/purge_caches.php
+```json
+{
+    "author": "Your Name <you@example.com>",
+    "vendor": "myorg",
+    "default_profile": "layered",
+    "default_transport": "rest",
+    "with_tests": true,
+    "with_composer": true,
+    "with_ci": true,
+    "with_agents": true
+}
 ```
-
-</details>
 
 ---
 
-## Architecture
+## How Does This Compare to `tool_pluginskel`?
 
-Every layered plugin follows one predictable flow — whether a request comes from a browser page or a REST v2 API call:
+[`moodle-tool_pluginskel`](https://github.com/mudrd8mz/moodle-tool_pluginskel) by David Mudrák is a long-standing, widely trusted Moodle plugin generator with deep YAML-driven support for classic Moodle plugin types and admin-UI generation inside Moodle.
 
-```mermaid
-flowchart LR
-    A["Page (index.php / view.php)"] --> C["Domain Service (core di)"]
-    B["REST v2 Route (#[route])"] --> C
-    C --> D["Readonly DTO"]
-    D --> E["Presenter + Mustache"]
-    D --> F["JSON payload_response"]
-```
+**MoodleArtisan** complements rather than replaces `tool_pluginskel`:
 
-**Architecture modes:**
-- **`ssr`** — Server-rendered PHP + Mustache pages only.
-- **`api`** — Focused on REST v2 JSON endpoints (`/api/rest/v2/<component>/...`).
-- **`hybrid`** — Both server-rendered pages and REST v2 JSON API *(recommended)*.
-- **`none`** — Minimal boilerplate without a service or API layer *(used for themes)*.
+| Capability | `tool_pluginskel` | `moodleartisan` |
+|---|---|---|
+| Runs as | Moodle admin tool plugin (Web UI & Moodle CLI) | Standalone Composer CLI (works with or without a Moodle install) |
+| Primary workflow | Single-shot YAML recipe → full skeleton | Interactive wizard / JSON blueprint + 19 incremental `make:*` sub-generators that evolve existing plugins safely |
+| Modern Moodle 5.x features | Classic Moodle APIs | Moodle 5.1/5.3 REST v2 Router, Hooks API, DI, Report Builder, plus Moodle 4.5 LTS + `core/ajax` External API |
+| Architecture choices | Classic Moodle layout | Opt-in `minimal` or `layered` (Service / DTO / Presenter) profiles |
+| AI agent & CI workflows | Manual | Embedded `AGENTS.md`, `validate` command, `--format=json`, `.github/workflows/moodle-ci.yml`, and `mcp:serve` |
+
+Use whichever tool best fits your workflow — or combine them!
 
 ---
-
-## Contributing
-
-Contributions are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md) and [CHANGELOG.md](CHANGELOG.md).
-
-```bash
-composer install
-composer run check   # validate --strict, PHPStan (level 8), PHPUnit 11
-```
 
 ## License
 
-Moodle Artisan is open-source software licensed under the [GPL-3.0-or-later](LICENSE) license, created by **Dimche Kartinov** (`dimchekartinov@gmail.com`).
-
-<sub><em>Moodle™ is a registered trademark of Moodle Pty Ltd. This is an independent, unofficial open-source developer tool and is not affiliated with or endorsed by Moodle Pty Ltd.</em></sub>
+GNU General Public License v3.0 or later ([LICENSE](./LICENSE)).

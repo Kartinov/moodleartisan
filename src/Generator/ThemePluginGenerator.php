@@ -7,8 +7,7 @@ namespace MoodleArtisan\Generator;
 use MoodleArtisan\Support\PluginType;
 
 /**
- * Generates Tier 1 Boost child theme plugins (public/theme/<name>/).
- * Boost is the sole core parent theme in Moodle 5.3+ LTS.
+ * Generates Tier 1 Boost child theme plugins (public/theme/<name>/ or theme/<name>/).
  */
 final class ThemePluginGenerator extends AbstractPluginGenerator
 {
@@ -21,9 +20,9 @@ final class ThemePluginGenerator extends AbstractPluginGenerator
     {
         $extraAgents = <<<'MD'
 
-## 5. Theme-Specific Notes (Boost Child Theme)
+## Theme-Specific Notes (Boost Child Theme)
 
-- **Parent theme:** `boost` (sole core theme in Moodle 5.3+; Classic has been removed).
+- **Parent theme:** `boost`.
 - **SCSS entrypoints:**
   - `scss/pre.scss` — Bootstrap / Boost SCSS variable overrides loaded *before* Boost core SCSS.
   - `scss/post.scss` — Custom scoped style rules loaded *after* Boost core SCSS.
@@ -44,7 +43,7 @@ MD;
             $this->file('lib.php', 'theme/lib.php.stub', $tokens, $flags),
             $this->file('scss/pre.scss', 'theme/scss/pre.scss.stub', $tokens, $flags),
             $this->file('scss/post.scss', 'theme/scss/post.scss.stub', $tokens, $flags),
-            $this->file('lang/en/' . $spec->type->langFileName($spec->name), 'theme/lang/en/component.php.stub', $tokens, $flags),
+            ...$this->langFiles($spec, 'theme/lang/en/component.php.stub', $tokens, $flags),
         ];
 
         $urls = ['/theme/index.php (select theme in Theme selector)'];

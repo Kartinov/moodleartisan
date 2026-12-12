@@ -14,6 +14,14 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
+/**
+ * Domain service for {{COMPONENT}}.
+ *
+ * @package    {{COMPONENT}}
+ * @copyright  {{COPYRIGHT}}
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+
 declare(strict_types=1);
 
 namespace {{COMPONENT}}\service;
@@ -23,36 +31,64 @@ use {{COMPONENT}}\dto\summary_dto;
 defined('MOODLE_INTERNAL') || die();
 
 /**
- * Domain service — single source of truth for business logic and SQL queries.
+ * Domain service — single source of truth for business logic and Moodle API calls.
  *
- * Resolve via `\core\di::get(example_service::class)` from entrypoints or API routes.
+ * Resolve via `\core\di::get(example_service::class)` from entrypoints or API handlers.
  *
  * @package    {{COMPONENT}}
  * @copyright  {{COPYRIGHT}}
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 final class example_service {
+{{#EXPLICIT_PROPS}}
+    /** @var \moodle_database Injected Moodle database handle. */
+    private readonly \moodle_database $db;
+
     /**
+     * Constructor.
+     *
+     * @param \moodle_database $db Injected Moodle database handle.
+     */
+    public function __construct(\moodle_database $db) {
+        $this->db = $db;
+    }
+{{/EXPLICIT_PROPS}}
+{{#PROMOTED_PROPS}}
+    /**
+     * Constructor.
+     *
      * @param \moodle_database $db Injected Moodle database handle.
      */
     public function __construct(
         private readonly \moodle_database $db,
     ) {
     }
+{{/PROMOTED_PROPS}}
 
     /**
-     * Build a summary snapshot for the requested user.
+     * Build a summary snapshot for the requested user using Moodle's Enrolment API.
      *
      * @param int $userid Current user ID.
      * @return summary_dto
      */
     public function get_summary(int $userid): summary_dto {
-        $coursecount = $this->db->count_records('course');
+        // Use Moodle's Enrolment API instead of querying {course} directly so active
+        // enrolments and course visibility are respected consistently.
+        $courses = enrol_get_all_users_courses($userid, true, 'id');
 
         return new summary_dto(
             userid: $userid,
-            coursecount: $coursecount,
+            coursecount: count($courses),
             generatedat: time(),
         );
+    }
+
+    /**
+     * Access the injected database handle for custom DML queries in subclasses/extensions.
+     *
+     * @return \moodle_database
+     */
+    protected function db(): \moodle_database {
+        return $this->db;
     }
 }

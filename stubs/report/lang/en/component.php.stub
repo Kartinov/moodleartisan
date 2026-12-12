@@ -24,13 +24,13 @@
 
 defined('MOODLE_INTERNAL') || die();
 
-$string['coursecount'] = 'Total courses';
+$string['coursecount'] = 'Enrolled courses';
 $string['generatedat'] = 'Generated at';
 $string['metric'] = 'Metric';
 $string['{{NAME}}:view'] = 'View {{TITLE}} report';
 $string['pluginname'] = '{{TITLE}}';
 $string['privacy:metadata'] = 'The {{TITLE}} report does not store any personal data.';
-{{#API}}
-$string['refreshsummary'] = 'Refresh via REST v2 API';
-{{/API}}
+{{#FRONTEND_JS}}
+$string['refreshsummary'] = 'Refresh summary';
+{{/FRONTEND_JS}}
 $string['value'] = 'Value';

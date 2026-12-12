@@ -58,6 +58,6 @@ final class MakeTestCommand extends AbstractMakeComponentCommand
             new GeneratedFile($target, $this->renderer->renderFile($stub, $tokens)),
         ];
 
-        return $this->finalizeWrite($input, $io, $plugin, $files);
+        return $this->finalizeWrite($input, $io, $plugin, $files, [], [], $output);
     }
 }

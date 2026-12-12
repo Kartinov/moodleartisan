@@ -14,6 +14,14 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
+/**
+ * {{CLASS_TITLE}} REST v2 API controller for {{COMPONENT}}.
+ *
+ * @package    {{COMPONENT}}
+ * @copyright  {{COPYRIGHT}}
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+
 declare(strict_types=1);
 
 namespace {{COMPONENT}}\route\api;
@@ -23,7 +31,6 @@ use core\router\route;
 use core\router\schema\response\payload_response;
 {{#SCOPED}}
 use core\router\scope\scopeset;
-use {{COMPONENT}}\route\scope\{{SCOPE_CLASS}};
 {{/SCOPED}}
 {{^SCOPED}}
 use core\router\scope\unscoped_resource;
@@ -34,7 +41,7 @@ use Psr\Http\Message\ServerRequestInterface;
 defined('MOODLE_INTERNAL') || die();
 
 /**
- * {{CLASS_TITLE}} REST v2 route controller.
+ * {{CLASS_TITLE}} REST v2 API controller for {{COMPONENT}}.
  *
  * @package    {{COMPONENT}}
  * @copyright  {{COPYRIGHT}}
@@ -42,7 +49,7 @@ defined('MOODLE_INTERNAL') || die();
  */
 final class {{STEM}}_api {
     /**
-     * Handle {{HTTP_METHOD}} /api/rest/v2/{{COMPONENT}}{{ROUTE_PATH}}.
+     * Handle {{HTTP_METHOD}} {{ROUTE_PATH}}.
      *
      * @param ServerRequestInterface $request PSR-7 request.
      * @param ResponseInterface $response PSR-7 response.

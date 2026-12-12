@@ -94,6 +94,6 @@ final class MakeRouteCommand extends AbstractMakeComponentCommand
             sprintf('Endpoint URL: %s /api/rest/v2/%s%s', $httpMethod, $plugin['component'], $routePath),
         ];
 
-        return $this->finalizeWrite($input, $io, $plugin, $files, $notes);
+        return $this->finalizeWrite($input, $io, $plugin, $files, $notes, [], $output);
     }
 }

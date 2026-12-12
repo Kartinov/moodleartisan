@@ -14,6 +14,14 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
+/**
+ * Unit tests for {{COMPONENT}}\service\{{STEM}}_service.
+ *
+ * @package    {{COMPONENT}}
+ * @copyright  {{COPYRIGHT}}
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+
 declare(strict_types=1);
 
 namespace {{COMPONENT}}\service;
@@ -32,12 +40,17 @@ defined('MOODLE_INTERNAL') || die();
 #[CoversClass({{STEM}}_service::class)]
 final class {{STEM}}_service_test extends \advanced_testcase {
     /**
-     * Verify {{STEM}}_service resolves via \core\di.
+     * Verify {{STEM}}_service resolves via \core\di and counts enrolled courses.
      */
     public function test_service_resolves_and_runs(): void {
         $this->resetAfterTest();
 
+        $generator = $this->getDataGenerator();
+        $user = $generator->create_user();
+        $course = $generator->create_course();
+        $generator->enrol_user($user->id, $course->id);
+
         $service = \core\di::get({{STEM}}_service::class);
-        $this->assertGreaterThanOrEqual(1, $service->count_all());
+        $this->assertSame(1, $service->count_enrolled_courses((int) $user->id));
     }
 }

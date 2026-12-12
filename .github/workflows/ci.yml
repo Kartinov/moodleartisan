@@ -6,45 +6,95 @@ on:
   pull_request:
 
 jobs:
-  checks:
-    name: PHP ${{ matrix.php }} (${{ matrix.deps }})
+  quality:
+    name: PHP ${{ matrix.php }} (PHPStan + PHPUnit)
     runs-on: ubuntu-latest
-
     strategy:
       fail-fast: false
       matrix:
         php: ['8.3', '8.4']
-        deps: ['lowest', 'highest']
 
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup PHP
+      - name: Setup PHP ${{ matrix.php }}
         uses: shivammathur/setup-php@v2
         with:
           php-version: ${{ matrix.php }}
-          extensions: json, mbstring, xml, zip
-          coverage: none
+          extensions: zip
+          tools: composer:v2
+
+      - name: Install dependencies
+        run: composer install --no-interaction --prefer-dist
 
       - name: Validate composer.json
         run: composer validate --strict
 
-      - name: Install lowest dependencies
-        if: matrix.deps == 'lowest'
-        run: composer update --prefer-lowest --prefer-dist --no-interaction --no-progress
-
-      - name: Install highest dependencies
-        if: matrix.deps == 'highest'
-        run: composer update --prefer-dist --no-interaction --no-progress
-
-      - name: Check bin/moodleartisan syntax and executable bit
-        run: |
-          test -x bin/moodleartisan
-          php -l bin/moodleartisan
-
       - name: Run PHPStan (level 8)
-        run: composer run stan
+        run: composer stan
 
       - name: Run PHPUnit
-        run: composer run test
+        run: composer test
+
+  e2e-generated-plugins:
+    name: E2E Validate & moodle-plugin-ci on Generated Plugins
+    runs-on: ubuntu-24.04
+    needs: quality
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup PHP 8.3
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: pgsql, sodium, exif, soap, intl, zip, gd
+          ini-values: max_input_vars=5000
+          tools: composer:v2
+
+      - name: Install moodleartisan dependencies
+        run: composer install --no-interaction --prefer-dist
+
+      - name: Scaffold Tier 1 plugins & validate strictly
+        run: |
+          mkdir -p /tmp/generated
+          php bin/moodleartisan make:plugin --type=local --name=cidemo --mode=hybrid --transport=both --output=/tmp/generated/local_cidemo --no-interaction
+          php bin/moodleartisan make:plugin --type=local --name=ciminimal --profile=minimal --output=/tmp/generated/local_ciminimal --no-interaction
+          php bin/moodleartisan make:plugin --type=block --name=ciblock --mode=hybrid --output=/tmp/generated/block_ciblock --no-interaction
+          php bin/moodleartisan make:plugin --type=theme --name=citheme --output=/tmp/generated/theme_citheme --no-interaction
+          php bin/moodleartisan make:plugin --type=mod --name=cimod --mode=hybrid --mod-features=backup,events,generator,completion,groups,reset --output=/tmp/generated/mod_cimod --no-interaction
+          php bin/moodleartisan make:plugin --type=tool --name=citool --mode=hybrid --output=/tmp/generated/tool_citool --no-interaction
+          php bin/moodleartisan make:plugin --type=report --name=cireport --mode=hybrid --output=/tmp/generated/report_cireport --no-interaction
+          for dir in /tmp/generated/*; do
+            echo "Validating $dir"
+            php bin/moodleartisan validate "$dir" --strict
+          done
+
+      - name: Run moodle-plugin-ci against generated activity module (mod_cimod)
+        env:
+          DB: pgsql
+          MOODLE_BRANCH: MOODLE_501_STABLE
+        run: |
+          composer create-project -n --no-dev --prefer-dist moodlehq/moodle-plugin-ci /tmp/ci ^4
+          echo "/tmp/ci/bin" >> $GITHUB_PATH
+          echo "/tmp/ci/vendor/bin" >> $GITHUB_PATH
+          /tmp/ci/bin/moodle-plugin-ci install --plugin /tmp/generated/mod_cimod --db-host=127.0.0.1
+          /tmp/ci/bin/moodle-plugin-ci phplint
+          /tmp/ci/bin/moodle-plugin-ci validate
+          /tmp/ci/bin/moodle-plugin-ci savepoints
+          /tmp/ci/bin/moodle-plugin-ci mustache

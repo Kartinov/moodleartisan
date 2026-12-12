@@ -14,6 +14,14 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
+/**
+ * Immutable activity instance DTO for {{COMPONENT}}.
+ *
+ * @package    {{COMPONENT}}
+ * @copyright  {{COPYRIGHT}}
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+
 declare(strict_types=1);
 
 namespace {{COMPONENT}}\dto;
@@ -21,14 +29,40 @@ namespace {{COMPONENT}}\dto;
 defined('MOODLE_INTERNAL') || die();
 
 /**
- * Immutable DTO representing a {{TITLE}} activity instance.
+ * Immutable DTO representing a single {{TITLE}} activity instance.
  *
  * @package    {{COMPONENT}}
  * @copyright  {{COPYRIGHT}}
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
+{{#READONLY_CLASS}}
 final readonly class instance_dto {
+{{/READONLY_CLASS}}
+{{^READONLY_CLASS}}
+final class instance_dto {
+{{/READONLY_CLASS}}
+{{#EXPLICIT_PROPS}}
+    /** @var int Instance primary key. */
+    public readonly int $id;
+
+    /** @var int Parent course ID. */
+    public readonly int $courseid;
+
+    /** @var string Activity title. */
+    public readonly string $name;
+
+    /** @var string Raw intro content. */
+    public readonly string $intro;
+
+    /** @var int Intro format constant. */
+    public readonly int $introformat;
+
+    /** @var int Last modified timestamp. */
+    public readonly int $timemodified;
+
     /**
+     * Constructor.
+     *
      * @param int $id Instance primary key.
      * @param int $courseid Parent course ID.
      * @param string $name Activity title.
@@ -37,14 +71,52 @@ final readonly class instance_dto {
      * @param int $timemodified Last modified timestamp.
      */
     public function __construct(
+        int $id,
+        int $courseid,
+        string $name,
+        string $intro,
+        int $introformat,
+        int $timemodified,
+    ) {
+        $this->id = $id;
+        $this->courseid = $courseid;
+        $this->name = $name;
+        $this->intro = $intro;
+        $this->introformat = $introformat;
+        $this->timemodified = $timemodified;
+    }
+{{/EXPLICIT_PROPS}}
+{{#PROMOTED_PROPS}}
+    /**
+     * Constructor.
+     *
+     * @param int $id Instance primary key.
+     * @param int $courseid Parent course ID.
+     * @param string $name Activity title.
+     * @param string $intro Raw intro content.
+     * @param int $introformat Intro format constant.
+     * @param int $timemodified Last modified timestamp.
+     */
+    public function __construct(
+{{#READONLY_CLASS}}
         public int $id,
         public int $courseid,
         public string $name,
         public string $intro,
         public int $introformat,
         public int $timemodified,
+{{/READONLY_CLASS}}
+{{^READONLY_CLASS}}
+        public readonly int $id,
+        public readonly int $courseid,
+        public readonly string $name,
+        public readonly string $intro,
+        public readonly int $introformat,
+        public readonly int $timemodified,
+{{/READONLY_CLASS}}
     ) {
     }
+{{/PROMOTED_PROPS}}
 
     /**
      * Hydrate from a database record.

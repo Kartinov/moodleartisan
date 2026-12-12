@@ -7,7 +7,7 @@ namespace MoodleArtisan\Generator;
 use MoodleArtisan\Support\PluginType;
 
 /**
- * Generates Tier 1 block plugins (public/blocks/<name>/).
+ * Generates Tier 1 block plugins (public/blocks/<name>/ or blocks/<name>/).
  */
 final class BlockPluginGenerator extends AbstractPluginGenerator
 {
@@ -27,15 +27,18 @@ final class BlockPluginGenerator extends AbstractPluginGenerator
             $this->file('block_' . $spec->name . '.php', 'block/block_name.php.stub', $tokens, $flags),
             $this->file('styles.css', 'block/styles.css.stub', $tokens, $flags),
             $this->file('db/access.php', 'block/db/access.php.stub', $tokens, $flags),
-            $this->file('classes/output/widget.php', 'block/classes/output/widget.php.stub', $tokens, $flags),
             $this->file('templates/widget.mustache', 'block/templates/widget.mustache.stub', $tokens, $flags),
-            $this->file('lang/en/' . $spec->type->langFileName($spec->name), 'block/lang/en/component.php.stub', $tokens, $flags),
+            ...$this->langFiles($spec, 'block/lang/en/component.php.stub', $tokens, $flags),
         ];
 
-        $urls = ['/my/ (add the block via Edit mode → Add a block)'];
-        if ($spec->hasApi()) {
-            $urls[] = sprintf('/api/rest/v2/%s/summary (or /r.php/api/rest/v2/%s/summary)', $spec->component(), $spec->component());
+        if (!$spec->isMinimal()) {
+            $files[] = $this->file('classes/output/widget.php', 'block/classes/output/widget.php.stub', $tokens, $flags);
         }
+
+        $urls = [
+            '/my/ (add the block via Edit mode -> Add a block)',
+            ...$this->apiUrls($spec),
+        ];
 
         return new GenerationResult($spec, $files, [], $urls);
     }

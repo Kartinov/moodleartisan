@@ -47,13 +47,55 @@ final class ScaffoldService
             ));
         }
 
+        if (!in_array($spec->profile, ['layered', 'minimal'], true)) {
+            throw new InvalidArgumentException(sprintf(
+                'Unsupported profile "%s". Allowed profiles: layered, minimal.',
+                $spec->profile
+            ));
+        }
+
+        if (!in_array($spec->transport, ['rest', 'ajax', 'both', 'none'], true)) {
+            throw new InvalidArgumentException(sprintf(
+                'Unsupported transport "%s". Allowed transports: rest, ajax, both, none.',
+                $spec->transport
+            ));
+        }
+
+        if (!in_array($spec->presenterStyle, ['templatable', 'plain'], true)) {
+            throw new InvalidArgumentException(sprintf(
+                'Unsupported presenter style "%s". Allowed values: templatable, plain.',
+                $spec->presenterStyle
+            ));
+        }
+
+        if ($spec->type->name === 'mod') {
+            foreach ($spec->modFeatures as $feature) {
+                if (!in_array($feature, PluginSpec::ALL_MOD_FEATURES, true)) {
+                    throw new InvalidArgumentException(sprintf(
+                        'Unknown mod feature "%s". Allowed features: %s.',
+                        $feature,
+                        implode(', ', PluginSpec::ALL_MOD_FEATURES)
+                    ));
+                }
+            }
+        }
+
+        $warnings = [...$validation->warnings];
+        $target = $spec->resolvedTarget();
+        if ($spec->hasApi() && !$target->supportsRestRouter() && in_array($spec->transport, ['rest', 'both'], true)) {
+            $warnings[] = sprintf(
+                'Moodle %s does not include the REST v2 router; automatically switched API transport to Moodle External API (core/ajax).',
+                $target->moodleVersion
+            );
+        }
+
         $generator = $this->resolver->resolve($spec->type);
         $result = $generator->generate($spec);
 
         return new GenerationResult(
             spec: $result->spec,
             files: $result->files,
-            warnings: [...$validation->warnings, ...$result->warnings],
+            warnings: [...$warnings, ...$result->warnings],
             urls: $result->urls,
         );
     }

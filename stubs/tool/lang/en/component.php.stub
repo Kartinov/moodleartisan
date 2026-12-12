@@ -24,12 +24,12 @@
 
 defined('MOODLE_INTERNAL') || die();
 
-$string['coursecount'] = 'Total courses';
+$string['coursecount'] = 'Enrolled courses';
 $string['generatedat'] = 'Generated at';
-$string['introtext'] = 'Administrative tool generated with moodleartisan for Moodle 5.3+.';
+$string['introtext'] = 'Site administration workspace for {{TITLE}}.';
 $string['{{NAME}}:view'] = 'View {{TITLE}} admin tool';
 $string['pluginname'] = '{{TITLE}}';
 $string['privacy:metadata'] = 'The {{TITLE}} admin tool does not store any personal data.';
-{{#API}}
-$string['refreshsummary'] = 'Refresh via REST v2 API';
-{{/API}}
+{{#FRONTEND_JS}}
+$string['refreshsummary'] = 'Refresh summary';
+{{/FRONTEND_JS}}

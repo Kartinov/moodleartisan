@@ -30,17 +30,36 @@ require_login();
 $context = \context_system::instance();
 require_capability('local/{{NAME}}:view', $context);
 
-$url = new \moodle_url('/local/{{NAME}}/index.php');
-$PAGE->set_url($url);
+$PAGE->set_url(new \moodle_url('/local/{{NAME}}/index.php'));
 $PAGE->set_context($context);
 $PAGE->set_pagelayout('standard');
 $PAGE->set_title(get_string('pluginname', '{{COMPONENT}}'));
 $PAGE->set_heading(get_string('pluginname', '{{COMPONENT}}'));
 
+{{#MINIMAL}}
+$courses = enrol_get_all_users_courses((int) $USER->id, true, 'id');
+$templatecontext = [
+    'heading' => get_string('pluginname', '{{COMPONENT}}'),
+    'coursecount' => count($courses),
+    'userid' => (int) $USER->id,
+    'generatedat' => userdate(time()),
+];
+
+echo $OUTPUT->header();
+echo $OUTPUT->render_from_template('{{COMPONENT}}/main_page', $templatecontext);
+echo $OUTPUT->footer();
+{{/MINIMAL}}
+{{#LAYERED}}
 $service = \core\di::get(\{{COMPONENT}}\service\example_service::class);
 $summary = $service->get_summary((int) $USER->id);
 $page = new \{{COMPONENT}}\output\main_page($summary);
 
 echo $OUTPUT->header();
+{{#TEMPLATABLE_PRESENTER}}
 echo $OUTPUT->render($page);
+{{/TEMPLATABLE_PRESENTER}}
+{{#PLAIN_PRESENTER}}
+echo $OUTPUT->render_from_template('{{COMPONENT}}/main_page', $page->to_template_context());
+{{/PLAIN_PRESENTER}}
 echo $OUTPUT->footer();
+{{/LAYERED}}

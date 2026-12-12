@@ -24,11 +24,12 @@
 
 defined('MOODLE_INTERNAL') || die();
 
-$string['coursecount'] = 'Total courses';
+$string['coursecount'] = 'Enrolled courses';
+$string['generatedat'] = 'Generated at';
 $string['{{NAME}}:addinstance'] = 'Add a new {{TITLE}} block';
 $string['{{NAME}}:myaddinstance'] = 'Add a new {{TITLE}} block to Dashboard';
 $string['pluginname'] = '{{TITLE}}';
-$string['privacy:metadata'] = 'The {{TITLE}} block only displays summary data and does not store personal data.';
-{{#API}}
-$string['refreshsummary'] = 'Refresh';
-{{/API}}
+$string['privacy:metadata'] = 'The {{TITLE}} block does not store any personal data.';
+{{#FRONTEND_JS}}
+$string['refreshsummary'] = 'Refresh summary';
+{{/FRONTEND_JS}}

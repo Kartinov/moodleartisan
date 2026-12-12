@@ -14,38 +14,51 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
-declare(strict_types=1);
-
-namespace {{COMPONENT}}\output;
-
-defined('MOODLE_INTERNAL') || die();
-
 /**
- * Output presenter for templates/{{STEM}}_page.mustache.
+ * {{CLASS_TITLE}} output presenter for {{COMPONENT}}.
  *
  * @package    {{COMPONENT}}
  * @copyright  {{COPYRIGHT}}
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
-final class {{STEM}}_page implements \renderable, \templatable {
+
+declare(strict_types=1);
+
+namespace {{COMPONENT}}\output;
+
+use core\output\renderable;
+use core\output\renderer_base;
+use core\output\templatable;
+
+defined('MOODLE_INTERNAL') || die();
+
+/**
+ * {{CLASS_TITLE}} output presenter (maps DTOs to templates/{{STEM}}_page.mustache).
+ *
+ * @package    {{COMPONENT}}
+ * @copyright  {{COPYRIGHT}}
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+final class {{STEM}}_page implements renderable, templatable {
     /**
-     * @param string $heading Page heading text.
+     * Constructor.
+     *
+     * @param string $title Heading to display.
      */
     public function __construct(
-        private readonly string $heading,
+        private readonly string $title = '{{CLASS_TITLE}}',
     ) {
     }
 
     /**
-     * Export data for Mustache template rendering.
+     * Export template context for templates/{{STEM}}_page.mustache.
      *
-     * @param \renderer_base $output Core or plugin renderer.
+     * @param renderer_base $output Core renderer.
      * @return array<string, mixed>
      */
-    #[\Override]
-    public function export_for_template(\renderer_base $output): array {
+    public function export_for_template(renderer_base $output): array {
         return [
-            'heading' => $this->heading,
+            'title' => $this->title,
         ];
     }
 }

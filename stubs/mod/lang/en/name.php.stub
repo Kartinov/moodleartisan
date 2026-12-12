@@ -27,15 +27,25 @@
 defined('MOODLE_INTERNAL') || die();
 
 $string['lastupdated'] = 'Last updated';
+$string['missingidandcmid'] = 'Missing course module ID or activity instance ID.';
 $string['modulename'] = '{{TITLE}}';
 $string['modulename_help'] = 'Use the {{TITLE}} activity module to deliver structured course content.';
 $string['modulenameplural'] = '{{TITLE}} activities';
 $string['{{NAME}}:addinstance'] = 'Add a new {{TITLE}} activity';
 $string['{{NAME}}:view'] = 'View {{TITLE}} activity';
 $string['{{NAME}}name'] = '{{TITLE}} name';
+$string['nonewmodules'] = 'No {{TITLE}} activities have been added to this course yet.';
 $string['pluginadministration'] = '{{TITLE}} administration';
 $string['pluginname'] = '{{TITLE}}';
 $string['privacy:metadata'] = 'The {{TITLE}} activity module does not store any personal data.';
-{{#API}}
-$string['refreshsummary'] = 'Load summary via REST v2 API';
-{{/API}}
+{{#MOD_PRIVACY_DATA}}
+$string['privacy:metadata:{{COMPONENT}}'] = 'Stores user-related activity records for {{TITLE}}.';
+$string['privacy:metadata:{{COMPONENT}}:timemodified'] = 'The time when the record was last modified.';
+$string['privacy:metadata:{{COMPONENT}}:userid'] = 'The ID of the user associated with the record.';
+{{/MOD_PRIVACY_DATA}}
+{{#FRONTEND_JS}}
+$string['refreshsummary'] = 'Refresh summary';
+{{/FRONTEND_JS}}
+{{#MOD_RESET}}
+$string['resetdata'] = 'Delete all {{TITLE}} user data';
+{{/MOD_RESET}}

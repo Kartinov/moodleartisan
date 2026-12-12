@@ -53,6 +53,6 @@ final class MakeDtoCommand extends AbstractMakeComponentCommand
             ),
         ];
 
-        return $this->finalizeWrite($input, $io, $plugin, $files);
+        return $this->finalizeWrite($input, $io, $plugin, $files, [], [], $output);
     }
 }

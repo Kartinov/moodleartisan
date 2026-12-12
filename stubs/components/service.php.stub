@@ -14,6 +14,14 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
+/**
+ * {{CLASS_TITLE}} domain service for {{COMPONENT}}.
+ *
+ * @package    {{COMPONENT}}
+ * @copyright  {{COPYRIGHT}}
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+
 declare(strict_types=1);
 
 namespace {{COMPONENT}}\service;
@@ -23,7 +31,7 @@ defined('MOODLE_INTERNAL') || die();
 /**
  * {{CLASS_TITLE}} domain service.
  *
- * Single source of truth for {{STEM}} business logic and SQL queries.
+ * Single source of truth for {{STEM}} business logic and Moodle DML/API calls.
  *
  * @package    {{COMPONENT}}
  * @copyright  {{COPYRIGHT}}
@@ -31,6 +39,8 @@ defined('MOODLE_INTERNAL') || die();
  */
 final class {{STEM}}_service {
     /**
+     * Constructor.
+     *
      * @param \moodle_database $db Injected Moodle database handle.
      */
     public function __construct(
@@ -39,11 +49,21 @@ final class {{STEM}}_service {
     }
 
     /**
-     * Example query method — replace with your domain logic.
+     * Example service method using Moodle's Enrolment API — replace with your domain logic.
      *
+     * @param int $userid User ID to inspect.
      * @return int
      */
-    public function count_all(): int {
-        return $this->db->count_records('course');
+    public function count_enrolled_courses(int $userid): int {
+        return count(enrol_get_all_users_courses($userid, true, 'id'));
+    }
+
+    /**
+     * Access the injected Moodle database handle for DML queries.
+     *
+     * @return \moodle_database
+     */
+    protected function db(): \moodle_database {
+        return $this->db;
     }
 }

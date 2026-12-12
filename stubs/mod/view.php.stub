@@ -15,7 +15,7 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * Display a {{TITLE}} activity instance.
+ * Main activity view page for {{COMPONENT}}.
  *
  * @package    {{COMPONENT}}
  * @copyright  {{COPYRIGHT}}
@@ -27,31 +27,71 @@ declare(strict_types=1);
 require_once(__DIR__ . '/{{CONFIG_REQUIRE}}');
 
 $id = optional_param('id', 0, PARAM_INT);
-$n = optional_param('n', 0, PARAM_INT);
+$instanceid = optional_param('{{NAME}}', 0, PARAM_INT);
 
 if ($id > 0) {
     $cm = get_coursemodule_from_id('{{NAME}}', $id, 0, false, MUST_EXIST);
-    $course = $DB->get_record('course', ['id' => $cm->course], '*', MUST_EXIST);
+    $course = get_course((int) $cm->course);
+{{#MINIMAL}}
     $instance = $DB->get_record('{{NAME}}', ['id' => $cm->instance], '*', MUST_EXIST);
+{{/MINIMAL}}
+{{#LAYERED}}
+    $service = \core\di::get(\{{COMPONENT}}\service\instance_service::class);
+    $instance = $service->get_record_by_id((int) $cm->instance);
+{{/LAYERED}}
+} elseif ($instanceid > 0) {
+{{#MINIMAL}}
+    $instance = $DB->get_record('{{NAME}}', ['id' => $instanceid], '*', MUST_EXIST);
+{{/MINIMAL}}
+{{#LAYERED}}
+    $service = \core\di::get(\{{COMPONENT}}\service\instance_service::class);
+    $instance = $service->get_record_by_id($instanceid);
+{{/LAYERED}}
+    $course = get_course((int) $instance->course);
+    $cm = get_coursemodule_from_instance('{{NAME}}', (int) $instance->id, (int) $course->id, false, MUST_EXIST);
 } else {
-    $instance = $DB->get_record('{{NAME}}', ['id' => $n], '*', MUST_EXIST);
-    $course = $DB->get_record('course', ['id' => $instance->course], '*', MUST_EXIST);
-    $cm = get_coursemodule_from_instance('{{NAME}}', $instance->id, $course->id, false, MUST_EXIST);
+    throw new \moodle_exception('missingidandcmid', '{{NAME}}');
 }
 
 require_login($course, true, $cm);
 $context = \context_module::instance($cm->id);
 require_capability('mod/{{NAME}}:view', $context);
 
-$PAGE->set_url('/mod/{{NAME}}/view.php', ['id' => $cm->id]);
+{{#MOD_EVENTS}}
+$event = \{{COMPONENT}}\event\course_module_viewed::create([
+    'objectid' => (int) $instance->id,
+    'context' => $context,
+]);
+$event->add_record_snapshot('course', $course);
+$event->add_record_snapshot('{{NAME}}', $instance);
+$event->trigger();
+{{/MOD_EVENTS}}
+{{#MOD_COMPLETION}}
+$completion = new \completion_info($course);
+$completion->set_module_viewed($cm);
+{{/MOD_COMPLETION}}
+
+$PAGE->set_url(new \moodle_url('/mod/{{NAME}}/view.php', ['id' => $cm->id]));
+$PAGE->set_context($context);
 $PAGE->set_title(format_string($instance->name));
 $PAGE->set_heading(format_string($course->fullname));
-$PAGE->set_context($context);
-
-$service = \core\di::get(\{{COMPONENT}}\service\instance_service::class);
-$dto = $service->get_by_id((int) $instance->id);
-$page = new \{{COMPONENT}}\output\view_page($dto, $cm);
 
 echo $OUTPUT->header();
+{{#MINIMAL}}
+echo $OUTPUT->render_from_template('{{COMPONENT}}/view_page', [
+    'instancename' => format_string($instance->name),
+    'timemodified' => userdate((int) $instance->timemodified),
+    'cmid' => (int) $cm->id,
+]);
+{{/MINIMAL}}
+{{#LAYERED}}
+$dto = \{{COMPONENT}}\dto\instance_dto::from_record($instance);
+$page = new \{{COMPONENT}}\output\view_page($dto, $cm);
+{{#TEMPLATABLE_PRESENTER}}
 echo $OUTPUT->render($page);
+{{/TEMPLATABLE_PRESENTER}}
+{{#PLAIN_PRESENTER}}
+echo $OUTPUT->render_from_template('{{COMPONENT}}/view_page', $page->to_template_context());
+{{/PLAIN_PRESENTER}}
+{{/LAYERED}}
 echo $OUTPUT->footer();

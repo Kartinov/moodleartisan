@@ -14,12 +14,22 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
+/**
+ * Unit tests for {{COMPONENT}}\service\example_service.
+ *
+ * @package    {{COMPONENT}}
+ * @copyright  {{COPYRIGHT}}
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+
 declare(strict_types=1);
 
 namespace {{COMPONENT}}\service;
 
+{{#COVERS_ATTR}}
 use PHPUnit\Framework\Attributes\CoversClass;
 
+{{/COVERS_ATTR}}
 defined('MOODLE_INTERNAL') || die();
 
 /**
@@ -28,23 +38,31 @@ defined('MOODLE_INTERNAL') || die();
  * @package    {{COMPONENT}}
  * @copyright  {{COPYRIGHT}}
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+{{#COVERS_ANNOTATION}}
+ * @covers     \{{COMPONENT}}\service\example_service
+{{/COVERS_ANNOTATION}}
  */
+{{#COVERS_ATTR}}
 #[CoversClass(example_service::class)]
+{{/COVERS_ATTR}}
 final class example_service_test extends \advanced_testcase {
     /**
-     * Verify get_summary() returns the current course count and user ID.
+     * Verify get_summary() counts only courses in which the user is actively enrolled.
      */
-    public function test_get_summary_returns_course_count(): void {
+    public function test_get_summary_returns_enrolled_course_count(): void {
         $this->resetAfterTest();
 
-        $user = $this->getDataGenerator()->create_user();
-        $this->getDataGenerator()->create_course();
+        $generator = $this->getDataGenerator();
+        $user = $generator->create_user();
+        $enrolledcourse = $generator->create_course();
+        $generator->create_course(); // Unenrolled course must not be counted.
+        $generator->enrol_user($user->id, $enrolledcourse->id);
 
         $service = \core\di::get(example_service::class);
         $summary = $service->get_summary((int) $user->id);
 
         $this->assertSame((int) $user->id, $summary->userid);
-        $this->assertGreaterThanOrEqual(2, $summary->coursecount);
+        $this->assertSame(1, $summary->coursecount);
         $this->assertGreaterThan(0, $summary->generatedat);
     }
 }

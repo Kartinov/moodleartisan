@@ -14,6 +14,14 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
+/**
+ * Activity instance persistence service for {{COMPONENT}}.
+ *
+ * @package    {{COMPONENT}}
+ * @copyright  {{COPYRIGHT}}
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+
 declare(strict_types=1);
 
 namespace {{COMPONENT}}\service;
@@ -30,15 +38,37 @@ defined('MOODLE_INTERNAL') || die();
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 final class instance_service {
+{{#TYPED_CONSTANTS}}
     private const string TABLE = '{{NAME}}';
+{{/TYPED_CONSTANTS}}
+{{^TYPED_CONSTANTS}}
+    private const TABLE = '{{NAME}}';
+{{/TYPED_CONSTANTS}}
+
+{{#EXPLICIT_PROPS}}
+    /** @var \moodle_database Injected Moodle database handle. */
+    private readonly \moodle_database $db;
 
     /**
+     * Constructor.
+     *
+     * @param \moodle_database $db Injected Moodle database handle.
+     */
+    public function __construct(\moodle_database $db) {
+        $this->db = $db;
+    }
+{{/EXPLICIT_PROPS}}
+{{#PROMOTED_PROPS}}
+    /**
+     * Constructor.
+     *
      * @param \moodle_database $db Injected Moodle database handle.
      */
     public function __construct(
         private readonly \moodle_database $db,
     ) {
     }
+{{/PROMOTED_PROPS}}
 
     /**
      * Insert a new activity instance record.
@@ -84,14 +114,22 @@ final class instance_service {
     }
 
     /**
+     * Fetch the raw instance record by ID.
+     *
+     * @param int $id Instance primary key.
+     * @return \stdClass
+     */
+    public function get_record_by_id(int $id): \stdClass {
+        return $this->db->get_record(self::TABLE, ['id' => $id], '*', MUST_EXIST);
+    }
+
+    /**
      * Fetch an instance DTO by ID.
      *
      * @param int $id Instance primary key.
      * @return instance_dto
      */
     public function get_by_id(int $id): instance_dto {
-        $record = $this->db->get_record(self::TABLE, ['id' => $id], '*', MUST_EXIST);
-
-        return instance_dto::from_record($record);
+        return instance_dto::from_record($this->get_record_by_id($id));
     }
 }

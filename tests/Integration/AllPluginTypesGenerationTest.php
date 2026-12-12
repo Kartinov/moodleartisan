@@ -155,7 +155,7 @@ final class AllPluginTypesGenerationTest extends TestCase
                 file_put_contents($tmpFile, $file->content);
                 $output = [];
                 $exitCode = 0;
-                exec('php -l ' . escapeshellarg($tmpFile) . ' 2>&1', $output, $exitCode);
+                exec(escapeshellarg(PHP_BINARY) . ' -l ' . escapeshellarg($tmpFile) . ' 2>&1', $output, $exitCode);
                 self::assertSame(
                     0,
                     $exitCode,

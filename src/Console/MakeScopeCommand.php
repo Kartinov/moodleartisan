@@ -14,7 +14,7 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 
 #[AsCommand(
     name: 'make:scope',
-    description: 'Create a Moodle 5.3 OAuth2 scope class (classes/route/scope/)',
+    description: 'Create a Moodle OAuth2 scope class (classes/route/scope/) and merge lang strings',
 )]
 final class MakeScopeCommand extends AbstractMakeComponentCommand
 {
@@ -39,11 +39,12 @@ final class MakeScopeCommand extends AbstractMakeComponentCommand
         }
 
         $plugin = $ctx['plugin'];
+        $title = NameValidator::toTitle($stem);
         $tokens = [
             'COMPONENT' => $plugin['component'],
             'COPYRIGHT' => $ctx['copyright'],
             'STEM' => $stem,
-            'CLASS_TITLE' => NameValidator::toTitle($stem),
+            'CLASS_TITLE' => $title,
         ];
 
         $files = [
@@ -53,17 +54,23 @@ final class MakeScopeCommand extends AbstractMakeComponentCommand
             ),
         ];
 
-        $notes = [
-            sprintf(
-                "Add these strings to lang/en/%s.php:\n\$string['scope_%s_summary'] = '%s';\n\$string['scope_%s_desc'] = 'Allows access to %s endpoints.';",
-                $plugin['type'] === 'mod' ? $plugin['name'] : $plugin['component'],
-                $stem,
-                NameValidator::toTitle($stem),
-                $stem,
-                strtolower(NameValidator::toTitle($stem))
-            ),
-        ];
+        $dryRun = (bool) $input->getOption('dry-run');
+        $langMerge = $this->mergeLangStrings($plugin, [
+            'scope_' . $stem . '_summary' => $title,
+            'scope_' . $stem . '_desc' => sprintf('Allows access to %s endpoints.', strtolower($title)),
+        ], $dryRun);
 
-        return $this->finalizeWrite($input, $io, $plugin, $files, $notes);
+        $modified = $langMerge['modified'] ? [$langMerge['relativePath']] : [];
+        $notes = [];
+        if (!$langMerge['modified']) {
+            $notes[] = sprintf(
+                "Ensure scope_%s_summary and scope_%s_desc exist in %s.",
+                $stem,
+                $stem,
+                $langMerge['relativePath']
+            );
+        }
+
+        return $this->finalizeWrite($input, $io, $plugin, $files, $notes, $modified, $output);
     }
 }

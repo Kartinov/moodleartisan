@@ -27,7 +27,7 @@ defined('MOODLE_INTERNAL') || die();
 $plugin->component = '{{COMPONENT}}';
 $plugin->version = {{VERSION}};
 $plugin->requires = {{REQUIRES}};
-$plugin->supported = [503, 503];
+$plugin->supported = {{SUPPORTED_RANGE}};
 $plugin->maturity = MATURITY_ALPHA;
 $plugin->release = '{{RELEASE}}';
 {{#SUBPLUGIN}}

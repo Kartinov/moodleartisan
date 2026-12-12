@@ -14,6 +14,14 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
+/**
+ * REST v2 API controller for {{COMPONENT}}.
+ *
+ * @package    {{COMPONENT}}
+ * @copyright  {{COPYRIGHT}}
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+
 declare(strict_types=1);
 
 namespace {{COMPONENT}}\route\api;
@@ -31,7 +39,7 @@ defined('MOODLE_INTERNAL') || die();
 /**
  * REST v2 API controller for {{COMPONENT}}.
  *
- * Mounted automatically by Moodle 5.3's router under /api/rest/v2/{{COMPONENT}}/....
+ * Mounted automatically by Moodle's router under /api/rest/v2/{{COMPONENT}}/....
  * Keep controllers thin: enforce auth/capabilities and delegate to Domain Services.
  *
  * @package    {{COMPONENT}}
@@ -54,7 +62,7 @@ final class example_api {
         path: '/summary',
         method: ['GET'],
         title: 'Get {{TITLE}} summary',
-        description: 'Return current summary counts for {{COMPONENT}}.',
+        description: 'Return enrolled course summary counts for {{COMPONENT}}.',
         requirelogin: new require_login(requirelogin: true, autologinguest: false),
     )]
     #[unscoped_resource]

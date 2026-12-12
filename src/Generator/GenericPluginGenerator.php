@@ -7,7 +7,7 @@ namespace MoodleArtisan\Generator;
 use MoodleArtisan\Support\PluginType;
 
 /**
- * Tier 3 fallback generator covering all remaining Moodle 5.3 plugin types
+ * Tier 3 fallback generator covering all remaining Moodle plugin types
  * and every discovered subplugin type.
  */
 final class GenericPluginGenerator extends AbstractPluginGenerator
@@ -30,7 +30,7 @@ final class GenericPluginGenerator extends AbstractPluginGenerator
         $files = [
             ...$this->commonFiles($spec, $tokens, $flags),
             ...$this->layeredCoreFiles($spec, $tokens, $flags),
-            $this->file('lang/en/' . $spec->type->langFileName($spec->name), 'generic/lang/en/component.php.stub', $tokens, $flags),
+            ...$this->langFiles($spec, 'generic/lang/en/component.php.stub', $tokens, $flags),
         ];
 
         $warnings = [
@@ -41,10 +41,7 @@ final class GenericPluginGenerator extends AbstractPluginGenerator
             ),
         ];
 
-        $urls = [];
-        if ($spec->hasApi()) {
-            $urls[] = sprintf('/api/rest/v2/%s/summary (or /r.php/api/rest/v2/%s/summary)', $spec->component(), $spec->component());
-        }
+        $urls = $this->apiUrls($spec);
 
         return new GenerationResult($spec, $files, $warnings, $urls);
     }

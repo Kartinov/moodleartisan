@@ -14,6 +14,14 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
+/**
+ * Hook callbacks for {{COMPONENT}}.
+ *
+ * @package    {{COMPONENT}}
+ * @copyright  {{COPYRIGHT}}
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+
 declare(strict_types=1);
 
 namespace {{COMPONENT}};
@@ -23,7 +31,7 @@ use core\hook\navigation\primary_extend;
 defined('MOODLE_INTERNAL') || die();
 
 /**
- * Hook callbacks for {{COMPONENT}}.
+ * Hook callbacks registered in db/hooks.php for {{COMPONENT}}.
  *
  * @package    {{COMPONENT}}
  * @copyright  {{COPYRIGHT}}
@@ -31,24 +39,25 @@ defined('MOODLE_INTERNAL') || die();
  */
 final class hook_listener {
     /**
-     * Add {{TITLE}} to Moodle's primary navigation bar for authorized users.
+     * Add {{TITLE}} to primary navigation for authorised users.
      *
-     * @param primary_extend $hook Primary navigation hook event.
+     * @param primary_extend $hook Primary navigation hook.
      */
     public static function extend_primary_navigation(primary_extend $hook): void {
         if (!isloggedin() || isguestuser()) {
             return;
         }
-
         if (!has_capability('local/{{NAME}}:view', \context_system::instance())) {
             return;
         }
 
-        $hook->get_primaryview()->add(
-            text: get_string('pluginname', '{{COMPONENT}}'),
-            action: new \moodle_url('/local/{{NAME}}/index.php'),
-            type: \navigation_node::TYPE_CUSTOM,
-            key: '{{COMPONENT}}',
+        $primaryview = $hook->get_primaryview();
+        $primaryview->add(
+            get_string('pluginname', '{{COMPONENT}}'),
+            new \moodle_url('/local/{{NAME}}/index.php'),
+            \navigation_node::TYPE_CUSTOM,
+            null,
+            '{{COMPONENT}}',
         );
     }
 }

@@ -14,6 +14,14 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
+/**
+ * Hook listener {{STEM}}_listener for {{COMPONENT}}.
+ *
+ * @package    {{COMPONENT}}
+ * @copyright  {{COPYRIGHT}}
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+
 declare(strict_types=1);
 
 namespace {{COMPONENT}}\hook;
@@ -23,7 +31,7 @@ use {{HOOK_FQCN}};
 defined('MOODLE_INTERNAL') || die();
 
 /**
- * Hook listener for \{{HOOK_FQCN}}.
+ * Hook listener for {{CLASS_TITLE}} in {{COMPONENT}}.
  *
  * @package    {{COMPONENT}}
  * @copyright  {{COPYRIGHT}}
@@ -31,11 +39,11 @@ defined('MOODLE_INTERNAL') || die();
  */
 final class {{STEM}}_listener {
     /**
-     * Handle dispatched hook.
+     * Handle the dispatched Moodle hook.
      *
-     * @param {{HOOK_SHORT}} $hook Hook instance.
+     * @param {{HOOK_SHORT}} $hook Dispatched Moodle hook instance.
      */
     public static function handle({{HOOK_SHORT}} $hook): void {
-        // TODO: Implement hook handler without heavy SQL; delegate to a Domain Service if needed.
+        // TODO: Implement hook behaviour for {{COMPONENT}}.
     }
 }

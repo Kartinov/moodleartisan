@@ -15,7 +15,7 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * Report page entrypoint for {{COMPONENT}}.
+ * Course report entrypoint for {{COMPONENT}}.
  *
  * @package    {{COMPONENT}}
  * @copyright  {{COPYRIGHT}}
@@ -27,22 +27,43 @@ declare(strict_types=1);
 require_once(__DIR__ . '/{{CONFIG_REQUIRE}}');
 
 $courseid = optional_param('id', SITEID, PARAM_INT);
-$course = $DB->get_record('course', ['id' => $courseid], '*', MUST_EXIST);
+$course = get_course($courseid);
 
 require_login($course);
 $context = \context_course::instance($course->id);
 require_capability('report/{{NAME}}:view', $context);
 
-$PAGE->set_url('/report/{{NAME}}/index.php', ['id' => $course->id]);
+$PAGE->set_url(new \moodle_url('/report/{{NAME}}/index.php', ['id' => $course->id]));
 $PAGE->set_context($context);
 $PAGE->set_pagelayout('report');
-$PAGE->set_title(format_string($course->shortname) . ': ' . get_string('pluginname', '{{COMPONENT}}'));
+$PAGE->set_title(get_string('pluginname', '{{COMPONENT}}'));
 $PAGE->set_heading(format_string($course->fullname));
 
+{{#MINIMAL}}
+$courses = enrol_get_all_users_courses((int) $USER->id, true, 'id');
+$templatecontext = [
+    'heading' => get_string('pluginname', '{{COMPONENT}}'),
+    'coursename' => format_string($course->fullname),
+    'courseid' => (int) $course->id,
+    'coursecount' => count($courses),
+    'generatedat' => userdate(time()),
+];
+
+echo $OUTPUT->header();
+echo $OUTPUT->render_from_template('{{COMPONENT}}/report_page', $templatecontext);
+echo $OUTPUT->footer();
+{{/MINIMAL}}
+{{#LAYERED}}
 $service = \core\di::get(\{{COMPONENT}}\service\example_service::class);
 $summary = $service->get_summary((int) $USER->id);
 $page = new \{{COMPONENT}}\output\report_page($course, $summary);
 
 echo $OUTPUT->header();
+{{#TEMPLATABLE_PRESENTER}}
 echo $OUTPUT->render($page);
+{{/TEMPLATABLE_PRESENTER}}
+{{#PLAIN_PRESENTER}}
+echo $OUTPUT->render_from_template('{{COMPONENT}}/report_page', $page->to_template_context());
+{{/PLAIN_PRESENTER}}
 echo $OUTPUT->footer();
+{{/LAYERED}}

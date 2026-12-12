@@ -37,7 +37,7 @@ final readonly class PluginType
     }
 
     /**
-     * Relative path from <plugin-root>/index.php to public/config.php.
+     * Relative path from <plugin-root>/index.php to config.php (works for both /public and legacy web roots).
      */
     public function configRequirePath(): string
     {
@@ -53,9 +53,14 @@ final readonly class PluginType
         return str_repeat('../', $depth) . 'config.php';
     }
 
-    public function pluginRelativePath(string $pluginName): string
+    public function pluginRelativePath(string $pluginName, bool $usesPublicWebRoot = true): string
     {
-        return rtrim($this->relativeDir, '/') . '/' . $pluginName;
+        $dir = rtrim($this->relativeDir, '/');
+        if (!$usesPublicWebRoot && str_starts_with($dir, 'public/')) {
+            $dir = substr($dir, strlen('public/'));
+        }
+
+        return $dir . '/' . $pluginName;
     }
 
     public function defaultMode(): string

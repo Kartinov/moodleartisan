@@ -1,10 +1,10 @@
 {
     "name": "{{COMPOSER_VENDOR}}/moodle-{{COMPONENT_SLUG}}",
-    "description": "{{TITLE}} plugin for Moodle 5.3+ LTS.",
+    "description": "{{TITLE}} plugin for Moodle {{MOODLE_VERSION}}+.",
     "type": "{{COMPOSER_TYPE}}",
     "license": "GPL-3.0-or-later",
     "require": {
-        "php": ">=8.3"
+        "php": ">={{MIN_PHP}}"
     },
     "extra": {
         "installer-name": "{{NAME}}"

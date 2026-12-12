@@ -14,6 +14,14 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
+/**
+ * Immutable {{CLASS_TITLE}} DTO for {{COMPONENT}}.
+ *
+ * @package    {{COMPONENT}}
+ * @copyright  {{COPYRIGHT}}
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+
 declare(strict_types=1);
 
 namespace {{COMPONENT}}\dto;
@@ -29,24 +37,29 @@ defined('MOODLE_INTERNAL') || die();
  */
 final readonly class {{STEM}}_dto {
     /**
+     * Constructor.
+     *
      * @param int $id Record identifier.
-     * @param string $label Display label.
+     * @param string $name Display name.
+     * @param int $timemodified Last modified timestamp.
      */
     public function __construct(
         public int $id,
-        public string $label,
+        public string $name,
+        public int $timemodified,
     ) {
     }
 
     /**
-     * Export DTO to a plain array for Mustache or JSON serialization.
+     * Export DTO values as a plain array for Mustache templates or JSON responses.
      *
-     * @return array{id: int, label: string}
+     * @return array{id: int, name: string, timemodified: int}
      */
     public function to_array(): array {
         return [
             'id' => $this->id,
-            'label' => $this->label,
+            'name' => $this->name,
+            'timemodified' => $this->timemodified,
         ];
     }
 }

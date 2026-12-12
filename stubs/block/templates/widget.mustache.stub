@@ -17,57 +17,47 @@
 {{!
     @template {{COMPONENT}}/widget
 
-    Dashboard/course block widget for {{COMPONENT}}.
+    Widget template for the {{TITLE}} block.
 
     Example context (json):
     {
-        "coursecount": 4,
-        "userid": 2,
-        "generatedat": "Monday, 7 December 2026, 10:00 AM"{{#API}},
-        "apiurl": "/api/rest/v2/{{COMPONENT}}/summary"{{/API}}
+        "coursecount": 3,
+        "generatedat": "Monday, 7 December 2026, 10:00 AM"{{#REST_API}},
+        "apiurl": "{{REST_URL_EXAMPLE}}"{{/REST_API}}{{#AJAX_API}},
+        "ajaxmethod": "{{AJAX_METHOD}}"{{/AJAX_API}}
     }
 }}
-<div class="{{CSS_PREFIX}}-widget" data-region="{{CSS_PREFIX}}-widget">
-    <div class="small text-muted">{{#str}} coursecount, {{COMPONENT}} {{/str}}</div>
-    <div class="{{CSS_PREFIX}}-widget-count" data-field="coursecount">{{coursecount}}</div>
-    <div class="small text-muted">{{generatedat}}</div>
-{{#API}}
-    <div>
-        <button type="button" class="btn btn-outline-secondary btn-sm" data-action="refresh" data-url="{{apiurl}}">
+<div id="{{CSS_PREFIX}}-root-{{uniqid}}" class="{{CSS_PREFIX}}-widget" data-region="{{CSS_PREFIX}}-widget">
+    <div class="mb-2">
+        <span class="small text-muted">{{#str}} coursecount, {{COMPONENT}} {{/str}}:</span>
+        <span class="{{CSS_PREFIX}}-metric-value ms-2" data-field="coursecount" role="status" aria-live="polite">{{coursecount}}</span>
+    </div>
+    <p class="small text-muted mb-0">
+        {{#str}} generatedat, {{COMPONENT}} {{/str}}: {{generatedat}}
+    </p>
+{{#FRONTEND_JS}}
+
+    <div class="mt-2">
+        <button
+            type="button"
+            class="btn btn-secondary btn-sm"
+            data-action="refresh"
+{{#REST_API}}
+            data-url="{{apiurl}}"
+{{/REST_API}}
+{{#AJAX_API}}
+            data-ajax-method="{{ajaxmethod}}"
+{{/AJAX_API}}
+        >
             {{#str}} refreshsummary, {{COMPONENT}} {{/str}}
         </button>
     </div>
-{{/API}}
+{{/FRONTEND_JS}}
 </div>
-{{#API}}
+{{#FRONTEND_JS}}
 {{#js}}
-(() => {
-    document.querySelectorAll('[data-region="{{CSS_PREFIX}}-widget"]').forEach((root) => {
-        const btn = root.querySelector('[data-action="refresh"]');
-        if (!btn || btn.dataset.bound === '1') {
-            return;
-        }
-        btn.dataset.bound = '1';
-        btn.addEventListener('click', async () => {
-            btn.disabled = true;
-            try {
-                const response = await fetch(btn.dataset.url, {
-                    credentials: 'same-origin',
-                    headers: {'Accept': 'application/json'},
-                });
-                if (!response.ok) {
-                    return;
-                }
-                const payload = await response.json();
-                const countEl = root.querySelector('[data-field="coursecount"]');
-                if (payload && payload.data && countEl) {
-                    countEl.textContent = String(payload.data.coursecount);
-                }
-            } finally {
-                btn.disabled = false;
-            }
-        });
-    });
-})();
+require(['{{COMPONENT}}/main'], function(Main) {
+    Main.init('{{CSS_PREFIX}}-root-{{uniqid}}');
+});
 {{/js}}
-{{/API}}
+{{/FRONTEND_JS}}

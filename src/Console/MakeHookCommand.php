@@ -15,7 +15,7 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 
 #[AsCommand(
     name: 'make:hook',
-    description: 'Create a Moodle 5.3 hook listener class (and db/hooks.php if missing)',
+    description: 'Create a Moodle hook listener class and safely register it in db/hooks.php',
 )]
 final class MakeHookCommand extends AbstractMakeComponentCommand
 {
@@ -68,22 +68,31 @@ final class MakeHookCommand extends AbstractMakeComponentCommand
             ),
         ];
 
+        $modified = [];
         $notes = [];
+        $dryRun = (bool) $input->getOption('dry-run');
         $hooksDbFile = $plugin['path'] . '/db/hooks.php';
+
         if (!is_file($hooksDbFile)) {
             $files[] = new GeneratedFile(
                 'db/hooks.php',
                 $this->renderer->renderFile('components/hooks_db.php.stub', $tokens)
             );
         } else {
-            $notes[] = sprintf(
-                "db/hooks.php already exists and was NOT modified. Add this entry to \$callbacks:\n[\n    'hook' => \\%s::class,\n    'callback' => \\%s\\hook\\%s_listener::class . '::handle',\n    'priority' => 500,\n],",
+            $callbackClass = sprintf('\\%s\\hook\\%s_listener::class', $plugin['component'], $stem);
+            $entry = sprintf(
+                "    [\n        'hook' => \\%s::class,\n        'callback' => %s . '::handle',\n        'priority' => 500,\n    ],",
                 $hookFqcn,
-                $plugin['component'],
-                $stem
+                $callbackClass
             );
+            $edit = $this->safeAppendPhpArrayEntry($plugin, 'db/hooks.php', 'callbacks', $entry, $callbackClass, $dryRun);
+            if ($edit['modified']) {
+                $modified[] = 'db/hooks.php';
+            } elseif ($edit['skippedDuplicate']) {
+                $notes[] = 'db/hooks.php already references ' . $callbackClass . '; skipped duplicate entry.';
+            }
         }
 
-        return $this->finalizeWrite($input, $io, $plugin, $files, $notes);
+        return $this->finalizeWrite($input, $io, $plugin, $files, $notes, $modified, $output);
     }
 }

@@ -14,6 +14,14 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
+/**
+ * Immutable summary DTO for {{COMPONENT}}.
+ *
+ * @package    {{COMPONENT}}
+ * @copyright  {{COPYRIGHT}}
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+
 declare(strict_types=1);
 
 namespace {{COMPONENT}}\dto;
@@ -21,27 +29,66 @@ namespace {{COMPONENT}}\dto;
 defined('MOODLE_INTERNAL') || die();
 
 /**
- * Immutable summary DTO passed from services to presenters and API routes.
+ * Immutable summary DTO passed from services to presenters and API handlers.
  *
  * @package    {{COMPONENT}}
  * @copyright  {{COPYRIGHT}}
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
+{{#READONLY_CLASS}}
 final readonly class summary_dto {
+{{/READONLY_CLASS}}
+{{^READONLY_CLASS}}
+final class summary_dto {
+{{/READONLY_CLASS}}
+{{#EXPLICIT_PROPS}}
+    /** @var int Current user ID. */
+    public readonly int $userid;
+
+    /** @var int Enrolled active course count for the user. */
+    public readonly int $coursecount;
+
+    /** @var int Unix timestamp when the summary was produced. */
+    public readonly int $generatedat;
+
     /**
+     * Constructor.
+     *
      * @param int $userid Current user ID.
-     * @param int $coursecount Total course records in Moodle.
+     * @param int $coursecount Enrolled active course count for the user.
+     * @param int $generatedat Unix timestamp when the summary was produced.
+     */
+    public function __construct(int $userid, int $coursecount, int $generatedat) {
+        $this->userid = $userid;
+        $this->coursecount = $coursecount;
+        $this->generatedat = $generatedat;
+    }
+{{/EXPLICIT_PROPS}}
+{{#PROMOTED_PROPS}}
+    /**
+     * Constructor.
+     *
+     * @param int $userid Current user ID.
+     * @param int $coursecount Enrolled active course count for the user.
      * @param int $generatedat Unix timestamp when the summary was produced.
      */
     public function __construct(
+{{#READONLY_CLASS}}
         public int $userid,
         public int $coursecount,
         public int $generatedat,
+{{/READONLY_CLASS}}
+{{^READONLY_CLASS}}
+        public readonly int $userid,
+        public readonly int $coursecount,
+        public readonly int $generatedat,
+{{/READONLY_CLASS}}
     ) {
     }
+{{/PROMOTED_PROPS}}
 
     /**
-     * Export as a plain array for Mustache templates or JSON API envelopes.
+     * Export as a plain array for Mustache templates or JSON envelopes.
      *
      * @return array{userid: int, coursecount: int, generatedat: int}
      */

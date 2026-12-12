@@ -17,8 +17,6 @@
 /**
  * Activity module callbacks for {{COMPONENT}}.
  *
- * Keep procedural callbacks thin; delegate business logic to classes/service/instance_service.php.
- *
  * @package    {{COMPONENT}}
  * @copyright  {{COPYRIGHT}}
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
@@ -36,7 +34,22 @@ function {{NAME}}_supports(string $feature): mixed {
     return match ($feature) {
         FEATURE_MOD_INTRO => true,
         FEATURE_SHOW_DESCRIPTION => true,
+{{#MOD_BACKUP}}
+        FEATURE_BACKUP_MOODLE2 => true,
+{{/MOD_BACKUP}}
+{{^MOD_BACKUP}}
         FEATURE_BACKUP_MOODLE2 => false,
+{{/MOD_BACKUP}}
+{{#MOD_COMPLETION}}
+        FEATURE_COMPLETION_TRACKS_VIEWS => true,
+{{/MOD_COMPLETION}}
+{{#MOD_GRADEBOOK}}
+        FEATURE_GRADE_HAS_GRADE => true,
+{{/MOD_GRADEBOOK}}
+{{#MOD_GROUPS}}
+        FEATURE_GROUPS => true,
+        FEATURE_GROUPINGS => true,
+{{/MOD_GROUPS}}
         FEATURE_MOD_PURPOSE => MOD_PURPOSE_CONTENT,
         default => null,
     };
@@ -50,8 +63,19 @@ function {{NAME}}_supports(string $feature): mixed {
  * @return int New instance ID.
  */
 function {{NAME}}_add_instance(\stdClass $data, ?\mod_{{NAME}}_mod_form $mform = null): int {
+{{#MINIMAL}}
+    global $DB;
+    $now = time();
+    $record = clone $data;
+    $record->timecreated = $now;
+    $record->timemodified = $now;
+
+    return (int) $DB->insert_record('{{NAME}}', $record);
+{{/MINIMAL}}
+{{#LAYERED}}
     $service = \core\di::get(\{{COMPONENT}}\service\instance_service::class);
     return $service->create($data);
+{{/LAYERED}}
 }
 
 /**
@@ -62,8 +86,18 @@ function {{NAME}}_add_instance(\stdClass $data, ?\mod_{{NAME}}_mod_form $mform =
  * @return bool
  */
 function {{NAME}}_update_instance(\stdClass $data, ?\mod_{{NAME}}_mod_form $mform = null): bool {
+{{#MINIMAL}}
+    global $DB;
+    $record = clone $data;
+    $record->id = (int) $data->instance;
+    $record->timemodified = time();
+
+    return $DB->update_record('{{NAME}}', $record);
+{{/MINIMAL}}
+{{#LAYERED}}
     $service = \core\di::get(\{{COMPONENT}}\service\instance_service::class);
     return $service->update($data);
+{{/LAYERED}}
 }
 
 /**
@@ -73,6 +107,156 @@ function {{NAME}}_update_instance(\stdClass $data, ?\mod_{{NAME}}_mod_form $mfor
  * @return bool
  */
 function {{NAME}}_delete_instance(int $id): bool {
+{{#MINIMAL}}
+    global $DB;
+    if (!$DB->record_exists('{{NAME}}', ['id' => $id])) {
+        return false;
+    }
+
+    return $DB->delete_records('{{NAME}}', ['id' => $id]);
+{{/MINIMAL}}
+{{#LAYERED}}
     $service = \core\di::get(\{{COMPONENT}}\service\instance_service::class);
     return $service->delete($id);
+{{/LAYERED}}
 }
+{{#MOD_FILES}}
+
+/**
+ * Serve files associated with {{COMPONENT}} file areas.
+ *
+ * @param \stdClass $course Course object.
+ * @param \stdClass $cm Course module object.
+ * @param \context $context Module context.
+ * @param string $filearea File area name.
+ * @param array<int, string> $args Extra path arguments.
+ * @param bool $forcedownload Whether to force download.
+ * @param array<string, mixed> $options Additional options.
+ * @return bool False if file not found.
+ */
+function {{NAME}}_pluginfile(
+    \stdClass $course,
+    \stdClass $cm,
+    \context $context,
+    string $filearea,
+    array $args,
+    bool $forcedownload,
+    array $options = [],
+): bool {
+    if ($context->contextlevel !== CONTEXT_MODULE) {
+        return false;
+    }
+    require_login($course, true, $cm);
+    require_capability('mod/{{NAME}}:view', $context);
+
+    $itemid = (int) array_shift($args);
+    $filename = array_pop($args);
+    $filepath = empty($args) ? '/' : '/' . implode('/', $args) . '/';
+
+    $fs = get_file_storage();
+    $file = $fs->get_file($context->id, '{{COMPONENT}}', $filearea, $itemid, $filepath, $filename);
+    if (!$file || $file->is_directory()) {
+        return false;
+    }
+
+    send_stored_file($file, 0, 0, $forcedownload, $options);
+    return true;
+}
+{{/MOD_FILES}}
+{{#MOD_RESET}}
+
+/**
+ * Add {{COMPONENT}}-specific checkboxes to the course reset form.
+ *
+ * @param \MoodleQuickForm $mform Course reset form.
+ */
+function {{NAME}}_reset_course_form_definition(\MoodleQuickForm $mform): void {
+    $mform->addElement('header', '{{NAME}}header', get_string('modulenameplural', '{{NAME}}'));
+    $mform->addElement('advcheckbox', 'reset_{{NAME}}_data', get_string('resetdata', '{{NAME}}'));
+}
+
+/**
+ * Return default values for course reset checkboxes.
+ *
+ * @param \stdClass $course Course record.
+ * @return array<string, int>
+ */
+function {{NAME}}_reset_course_form_defaults(\stdClass $course): array {
+    return ['reset_{{NAME}}_data' => 1];
+}
+
+/**
+ * Perform course reset for {{COMPONENT}} instances in a course.
+ *
+ * @param \stdClass $data Course reset form submission.
+ * @return array<int, array<string, mixed>> Status entries.
+ */
+function {{NAME}}_reset_userdata(\stdClass $data): array {
+    $status = [];
+    if (!empty($data->reset_{{NAME}}_data)) {
+        $status[] = [
+            'component' => get_string('modulenameplural', '{{NAME}}'),
+            'item' => get_string('resetdata', '{{NAME}}'),
+            'error' => false,
+        ];
+    }
+
+    return $status;
+}
+{{/MOD_RESET}}
+{{#MOD_GRADEBOOK}}
+
+/**
+ * Create or update the grade item for a {{COMPONENT}} instance.
+ *
+ * @param \stdClass $instance Activity instance record.
+ * @param mixed $grades Optional grade data or 'reset'.
+ * @return int GRADE_UPDATE_* status constant.
+ */
+function {{NAME}}_grade_item_update(\stdClass $instance, mixed $grades = null): int {
+    global $CFG;
+    require_once($CFG->libdir . '/gradelib.php');
+
+    $item = [
+        'itemname' => clean_param($instance->name, PARAM_NOTAGS),
+        'gradetype' => GRADE_TYPE_VALUE,
+        'grademax' => 100,
+        'grademin' => 0,
+    ];
+
+    if ($grades === 'reset') {
+        $item['reset'] = true;
+        $grades = null;
+    }
+
+    return grade_update('mod/{{NAME}}', $instance->course, 'mod', '{{NAME}}', $instance->id, 0, $grades, $item);
+}
+{{/MOD_GRADEBOOK}}
+{{#MOD_CALENDAR}}
+
+/**
+ * Provide calendar event visibility checks for {{COMPONENT}}.
+ *
+ * @param \calendar_event $event Calendar event.
+ * @param \core_calendar\action_factory $factory Action factory.
+ * @param int $userid Optional user ID.
+ * @return \core_calendar\local\event\entities\action_interface|null
+ */
+function mod_{{NAME}}_core_calendar_provide_event_action(
+    \calendar_event $event,
+    \core_calendar\action_factory $factory,
+    int $userid = 0,
+): ?\core_calendar\local\event\entities\action_interface {
+    $cm = get_fast_modinfo($event->courseid, $userid)->instances['{{NAME}}'][$event->instance] ?? null;
+    if (!$cm || !$cm->uservisible) {
+        return null;
+    }
+
+    return $factory->create_instance(
+        get_string('view', 'core'),
+        new \moodle_url('/mod/{{NAME}}/view.php', ['id' => $cm->id]),
+        1,
+        true
+    );
+}
+{{/MOD_CALENDAR}}

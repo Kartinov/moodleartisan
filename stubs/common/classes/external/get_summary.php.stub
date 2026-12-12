@@ -1,0 +1,130 @@
+<?php
+// This file is part of Moodle - http://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+
+/**
+ * External API function get_summary for {{COMPONENT}}.
+ *
+ * @package    {{COMPONENT}}
+ * @copyright  {{COPYRIGHT}}
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+
+declare(strict_types=1);
+
+namespace {{COMPONENT}}\external;
+
+use core_external\external_api;
+use core_external\external_function_parameters;
+use core_external\external_single_structure;
+use core_external\external_value;
+use {{COMPONENT}}\service\example_service;
+
+defined('MOODLE_INTERNAL') || die();
+
+/**
+ * Moodle External API endpoint invoked via core/ajax or Web Services.
+ *
+ * @package    {{COMPONENT}}
+ * @copyright  {{COPYRIGHT}}
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+final class get_summary extends external_api {
+    /**
+     * Define accepted input parameters.
+     *
+     * @return external_function_parameters
+     */
+    public static function execute_parameters(): external_function_parameters {
+        return new external_function_parameters([
+{{#IS_MOD}}
+            'cmid' => new external_value(PARAM_INT, 'Course module ID.'),
+{{/IS_MOD}}
+{{#IS_REPORT}}
+            'courseid' => new external_value(PARAM_INT, 'Course ID.'),
+{{/IS_REPORT}}
+        ]);
+    }
+
+    /**
+     * Execute the summary lookup with contextual permission checks.
+     *
+{{#IS_MOD}}
+     * @param int $cmid Course module ID.
+{{/IS_MOD}}
+{{#IS_REPORT}}
+     * @param int $courseid Course ID.
+{{/IS_REPORT}}
+     * @return array{userid: int, coursecount: int, generatedat: int}
+     */
+{{#IS_MOD}}
+    public static function execute(int $cmid): array {
+        global $USER;
+
+        $params = self::validate_parameters(self::execute_parameters(), ['cmid' => $cmid]);
+        $cm = get_coursemodule_from_id('{{NAME}}', (int) $params['cmid'], 0, false, MUST_EXIST);
+        $context = \context_module::instance($cm->id);
+        self::validate_context($context);
+        require_capability('mod/{{NAME}}:view', $context);
+
+        $service = \core\di::get(example_service::class);
+        return $service->get_summary((int) $USER->id)->to_array();
+    }
+{{/IS_MOD}}
+{{#IS_REPORT}}
+    public static function execute(int $courseid): array {
+        global $USER;
+
+        $params = self::validate_parameters(self::execute_parameters(), ['courseid' => $courseid]);
+        $course = get_course((int) $params['courseid']);
+        $context = \context_course::instance($course->id);
+        self::validate_context($context);
+        require_capability('report/{{NAME}}:view', $context);
+
+        $service = \core\di::get(example_service::class);
+        return $service->get_summary((int) $USER->id)->to_array();
+    }
+{{/IS_REPORT}}
+{{^IS_MOD}}
+{{^IS_REPORT}}
+    public static function execute(): array {
+        global $USER;
+
+        self::validate_parameters(self::execute_parameters(), []);
+        $context = \context_system::instance();
+        self::validate_context($context);
+{{#HAS_VIEW_CAP}}
+        require_capability('{{VIEW_CAPABILITY}}', $context);
+{{/HAS_VIEW_CAP}}
+
+        $service = \core\di::get(example_service::class);
+        return $service->get_summary((int) $USER->id)->to_array();
+    }
+{{/IS_REPORT}}
+{{/IS_MOD}}
+
+    /**
+     * Define the return structure.
+     *
+     * @return external_single_structure
+     */
+    public static function execute_returns(): external_single_structure {
+        return new external_single_structure([
+            'userid' => new external_value(PARAM_INT, 'Current user ID.'),
+            'coursecount' => new external_value(PARAM_INT, 'Active enrolled course count.'),
+            'generatedat' => new external_value(PARAM_INT, 'Unix timestamp when generated.'),
+        ]);
+    }
+}

@@ -1,0 +1,137 @@
+<?php
+// This file is part of Moodle - http://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+
+/**
+ * Privacy subsystem implementation for {{COMPONENT}} storing user data.
+ *
+ * @package    {{COMPONENT}}
+ * @copyright  {{COPYRIGHT}}
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+
+declare(strict_types=1);
+
+namespace {{COMPONENT}}\privacy;
+
+use core_privacy\local\metadata\collection;
+use core_privacy\local\request\approved_contextlist;
+use core_privacy\local\request\approved_userlist;
+use core_privacy\local\request\contextlist;
+use core_privacy\local\request\core_userlist_provider;
+use core_privacy\local\request\userlist;
+
+defined('MOODLE_INTERNAL') || die();
+
+/**
+ * Privacy metadata and user-data provider for {{COMPONENT}}.
+ *
+ * Update table/field declarations and export/delete logic to match every
+ * personal-data column stored by {{COMPONENT}}.
+ *
+ * @package    {{COMPONENT}}
+ * @copyright  {{COPYRIGHT}}
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+class provider implements
+    \core_privacy\local\metadata\provider,
+    \core_privacy\local\request\plugin\provider,
+    core_userlist_provider {
+
+    /**
+     * Describe personal data stored by {{COMPONENT}}.
+     *
+     * @param collection $collection Metadata collection.
+     * @return collection
+     */
+    public static function get_metadata(collection $collection): collection {
+        $collection->add_database_table(
+            '{{COMPONENT}}',
+            [
+                'userid' => 'privacy:metadata:{{COMPONENT}}:userid',
+                'timemodified' => 'privacy:metadata:{{COMPONENT}}:timemodified',
+            ],
+            'privacy:metadata:{{COMPONENT}}'
+        );
+
+        return $collection;
+    }
+
+    /**
+     * Get the list of contexts that contain user information for the specified user.
+     *
+     * @param int $userid The user to search.
+     * @return contextlist
+     */
+    public static function get_contexts_for_userid(int $userid): contextlist {
+        $contextlist = new contextlist();
+        // TODO: Add SQL selecting context IDs containing records for $userid.
+        return $contextlist;
+    }
+
+    /**
+     * Get the list of users who have data within a context.
+     *
+     * @param userlist $userlist The userlist containing the list of users.
+     */
+    public static function get_users_in_context(userlist $userlist): void {
+        // TODO: Populate $userlist->add_from_sql(...) for the target context level.
+    }
+
+    /**
+     * Export all user data for the specified user in the specified contexts.
+     *
+     * @param approved_contextlist $contextlist Approved contexts to export.
+     */
+    public static function export_user_data(approved_contextlist $contextlist): void {
+        if ($contextlist->count() === 0) {
+            return;
+        }
+        // TODO: Export user records via \core_privacy\local\request\writer::with_context($context).
+    }
+
+    /**
+     * Delete all data for all users in the specified context.
+     *
+     * @param \context $context The specific context to delete data for.
+     */
+    public static function delete_data_for_all_users_in_context(\context $context): void {
+        // TODO: Delete records belonging to $context.
+    }
+
+    /**
+     * Delete all user data for the specified user in the specified contexts.
+     *
+     * @param approved_contextlist $contextlist Approved contexts and user information.
+     */
+    public static function delete_data_for_user(approved_contextlist $contextlist): void {
+        if ($contextlist->count() === 0) {
+            return;
+        }
+        // TODO: Delete records for $contextlist->get_user()->id within approved contexts.
+    }
+
+    /**
+     * Delete multiple users within a single context.
+     *
+     * @param approved_userlist $userlist The approved context and user information.
+     */
+    public static function delete_data_for_users(approved_userlist $userlist): void {
+        if (empty($userlist->get_userids())) {
+            return;
+        }
+        // TODO: Delete records for $userlist->get_userids() within $userlist->get_context().
+    }
+}

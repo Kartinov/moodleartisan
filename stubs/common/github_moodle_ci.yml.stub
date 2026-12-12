@@ -1,0 +1,90 @@
+name: Moodle Plugin CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  moodle-plugin-ci:
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    strategy:
+      fail-fast: false
+      matrix:
+        php: {{CI_PHP_VERSIONS}}
+        moodle-branch:
+          - {{CI_MOODLE_BRANCH}}
+        database:
+          - pgsql
+
+    steps:
+      - name: Check out plugin code
+        uses: actions/checkout@v4
+        with:
+          path: plugin
+
+      - name: Setup PHP ${{ matrix.php }}
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: pgsql, sodium, exif, soap, intl, zip, gd
+          ini-values: max_input_vars=5000
+
+      - name: Initialise moodle-plugin-ci
+        env:
+          DB: ${{ matrix.database }}
+          MOODLE_BRANCH: ${{ matrix.moodle-branch }}
+        run: |
+          composer create-project -n --no-dev --prefer-dist moodlehq/moodle-plugin-ci ci ^4
+          echo "$(pwd)/ci/bin" >> $GITHUB_PATH
+          echo "$(pwd)/ci/vendor/bin" >> $GITHUB_PATH
+
+      - name: Install Moodle and plugin
+        env:
+          DB: ${{ matrix.database }}
+          MOODLE_BRANCH: ${{ matrix.moodle-branch }}
+        run: moodle-plugin-ci install --plugin ./plugin --db-host=127.0.0.1
+
+      - name: PHP Lint
+        if: always()
+        run: moodle-plugin-ci phplint
+
+      - name: Validate plugin structure
+        if: always()
+        run: moodle-plugin-ci validate
+
+      - name: Moodle Code Checker
+        if: always()
+        run: moodle-plugin-ci codechecker
+
+      - name: PHPDoc check
+        if: always()
+        run: moodle-plugin-ci phpdoc
+
+      - name: Savepoints check
+        if: always()
+        run: moodle-plugin-ci savepoints
+
+      - name: Mustache Lint
+        if: always()
+        run: moodle-plugin-ci mustache
+{{#TESTS}}
+
+      - name: PHPUnit tests
+        if: always()
+        run: moodle-plugin-ci phpunit
+{{/TESTS}}

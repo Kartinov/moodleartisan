@@ -15,7 +15,7 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * List all {{TITLE}} instances in a course.
+ * List all {{COMPONENT}} instances in a course.
  *
  * @package    {{COMPONENT}}
  * @copyright  {{COPYRIGHT}}
@@ -26,37 +26,44 @@ declare(strict_types=1);
 
 require_once(__DIR__ . '/{{CONFIG_REQUIRE}}');
 
-$id = required_param('id', PARAM_INT);
-$course = $DB->get_record('course', ['id' => $id], '*', MUST_EXIST);
+$courseid = required_param('id', PARAM_INT);
+$course = get_course($courseid);
 
 require_course_login($course);
-$context = \context_course::instance($course->id);
+$coursecontext = \context_course::instance($course->id);
 
-$PAGE->set_url('/mod/{{NAME}}/index.php', ['id' => $id]);
+$PAGE->set_url(new \moodle_url('/mod/{{NAME}}/index.php', ['id' => $course->id]));
+$PAGE->set_context($coursecontext);
 $PAGE->set_title(format_string($course->fullname));
 $PAGE->set_heading(format_string($course->fullname));
-$PAGE->set_context($context);
+
+$instances = get_all_instances_in_course('{{NAME}}', $course);
+$usesections = course_format_uses_sections($course->format);
+$items = [];
+foreach ($instances as $instance) {
+    $items[] = [
+        'section' => $usesections ? get_section_name($course, $instance->section) : '',
+        'name' => format_string($instance->name),
+        'url' => (new \moodle_url('/mod/{{NAME}}/view.php', ['id' => $instance->coursemodule]))->out(false),
+    ];
+}
 
 echo $OUTPUT->header();
 echo $OUTPUT->heading(get_string('modulenameplural', '{{NAME}}'));
-
-$instances = get_all_instances_in_course('{{NAME}}', $course);
-if (empty($instances)) {
-    notice(
-        get_string('thereareno', 'moodle', get_string('modulenameplural', '{{NAME}}')),
-        new \moodle_url('/course/view.php', ['id' => $course->id]),
-    );
-}
-
-$table = new \html_table();
-$table->head = [get_string('name')];
-foreach ($instances as $instance) {
-    $link = \html_writer::link(
-        new \moodle_url('/mod/{{NAME}}/view.php', ['id' => $instance->coursemodule]),
-        format_string($instance->name),
-    );
-    $table->data[] = [$link];
-}
-
-echo \html_writer::table($table);
+{{#MINIMAL}}
+echo $OUTPUT->render_from_template('{{COMPONENT}}/index_page', [
+    'hasitems' => !empty($items),
+    'usesections' => $usesections,
+    'items' => $items,
+]);
+{{/MINIMAL}}
+{{#LAYERED}}
+$page = new \{{COMPONENT}}\output\index_page($items, $usesections);
+{{#TEMPLATABLE_PRESENTER}}
+echo $OUTPUT->render($page);
+{{/TEMPLATABLE_PRESENTER}}
+{{#PLAIN_PRESENTER}}
+echo $OUTPUT->render_from_template('{{COMPONENT}}/index_page', $page->to_template_context());
+{{/PLAIN_PRESENTER}}
+{{/LAYERED}}
 echo $OUTPUT->footer();

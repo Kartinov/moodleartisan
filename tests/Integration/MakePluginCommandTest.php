@@ -128,7 +128,7 @@ final class MakePluginCommandTest extends TestCase
         $outDir = $this->tmpDir . '/interactive_local';
 
         // Inputs: [0] local, name: interactive_local, [2] hybrid, confirm primary nav: yes
-        $tester->setInputs(['0', 'interactive_local', '2', 'yes']);
+        $tester->setInputs(['0', 'interactive_local', '0', '2', 'yes', '']);
         $code = $tester->execute([
             '--output' => $outDir,
         ], ['interactive' => true]);

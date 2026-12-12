@@ -1,12 +1,14 @@
 # {{TITLE}} (`{{COMPONENT}}`)
 
-A Moodle 5.3+ LTS `{{TYPE}}` plugin scaffolded with [`kartinov/moodleartisan`](https://github.com/Kartinov/moodleartisan).
+A Moodle {{MOODLE_VERSION}}+ `{{TYPE}}` plugin scaffolded with [`kartinov/moodleartisan`](https://github.com/Kartinov/moodleartisan).
 
 - **Component:** `{{COMPONENT}}`
 - **Path:** `{{RELATIVE_PATH}}`
+- **Profile:** `{{PROFILE}}`
 - **Architecture Mode:** `{{MODE}}`
+- **API Transport:** `{{TRANSPORT}}`
 - **Generator Tier:** `{{TIER}}`
-- **Requirements:** Moodle 5.3+ LTS (`{{REQUIRES}}`), PHP 8.3+
+- **Requirements:** Moodle {{MOODLE_VERSION}}+ (`{{REQUIRES}}`), PHP {{MIN_PHP}}+
 - **License:** GNU GPL v3 or later
 
 ## Installation
@@ -18,6 +20,6 @@ A Moodle 5.3+ LTS `{{TYPE}}` plugin scaffolded with [`kartinov/moodleartisan`](h
    php admin/cli/purge_caches.php
    ```
 
-## Architecture & AI Rules
+## Architecture & Developer Guide
 
-See [`AGENTS.md`](./AGENTS.md) for the full layered architecture contract, strict boundaries, security conventions, and verification commands.
+See [`AGENTS.md`](./AGENTS.md) for Moodle security conventions, architectural boundaries, and verification commands.

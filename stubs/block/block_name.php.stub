@@ -15,19 +15,17 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * Block class for {{COMPONENT}}.
+ * Block plugin definition for {{COMPONENT}}.
  *
  * @package    {{COMPONENT}}
  * @copyright  {{COPYRIGHT}}
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-declare(strict_types=1);
-
 defined('MOODLE_INTERNAL') || die();
 
 /**
- * {{TITLE}} block.
+ * {{TITLE}} block class.
  *
  * @package    {{COMPONENT}}
  * @copyright  {{COPYRIGHT}}
@@ -35,30 +33,41 @@ defined('MOODLE_INTERNAL') || die();
  */
 class block_{{NAME}} extends block_base {
     /**
-     * Initialize block title.
+     * Initialise block title.
      */
     public function init(): void {
         $this->title = get_string('pluginname', '{{COMPONENT}}');
     }
 
     /**
-     * Define page formats where this block can be added.
+     * Restrict where the block can be added.
      *
      * @return array<string, bool>
      */
     public function applicable_formats(): array {
         return [
             'all' => true,
+            'my' => true,
+            'course-view' => true,
         ];
     }
 
     /**
-     * Build block content via Domain Service + Templatable widget.
+     * Allow only one instance per page by default.
      *
-     * @return \stdClass|null
+     * @return bool
      */
-    public function get_content(): ?\stdClass {
-        global $USER;
+    public function instance_allow_multiple(): bool {
+        return false;
+    }
+
+    /**
+     * Render block content via Mustache template.
+     *
+     * @return \stdClass
+     */
+    public function get_content(): \stdClass {
+        global $OUTPUT, $USER;
 
         if ($this->content !== null) {
             return $this->content;
@@ -72,11 +81,25 @@ class block_{{NAME}} extends block_base {
             return $this->content;
         }
 
+{{#MINIMAL}}
+        $courses = enrol_get_all_users_courses((int) $USER->id, true, 'id');
+        $this->content->text = $OUTPUT->render_from_template('{{COMPONENT}}/widget', [
+            'coursecount' => count($courses),
+            'generatedat' => userdate(time()),
+        ]);
+{{/MINIMAL}}
+{{#LAYERED}}
         $service = \core\di::get(\{{COMPONENT}}\service\example_service::class);
         $summary = $service->get_summary((int) $USER->id);
         $widget = new \{{COMPONENT}}\output\widget($summary);
 
-        $this->content->text = $this->page->get_renderer('core')->render($widget);
+{{#TEMPLATABLE_PRESENTER}}
+        $this->content->text = $OUTPUT->render($widget);
+{{/TEMPLATABLE_PRESENTER}}
+{{#PLAIN_PRESENTER}}
+        $this->content->text = $OUTPUT->render_from_template('{{COMPONENT}}/widget', $widget->to_template_context());
+{{/PLAIN_PRESENTER}}
+{{/LAYERED}}
 
         return $this->content;
     }

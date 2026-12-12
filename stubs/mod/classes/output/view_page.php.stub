@@ -14,29 +14,65 @@
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
-declare(strict_types=1);
-
-namespace {{COMPONENT}}\output;
-
-use core\output\renderable;
-use core\output\renderer_base;
-use core\output\templatable;
-use {{COMPONENT}}\dto\instance_dto;
-{{#API}}
-use {{COMPONENT}}\route\api\example_api;
-{{/API}}
-
-defined('MOODLE_INTERNAL') || die();
-
 /**
- * Activity view presenter (DTO -> Mustache template context).
+ * Activity view presenter for {{COMPONENT}}.
  *
  * @package    {{COMPONENT}}
  * @copyright  {{COPYRIGHT}}
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
+
+declare(strict_types=1);
+
+namespace {{COMPONENT}}\output;
+
+{{#TEMPLATABLE_PRESENTER}}
+use core\output\renderable;
+use core\output\renderer_base;
+use core\output\templatable;
+{{/TEMPLATABLE_PRESENTER}}
+use {{COMPONENT}}\dto\instance_dto;
+{{#REST_API}}
+use {{COMPONENT}}\route\api\example_api;
+{{/REST_API}}
+
+defined('MOODLE_INTERNAL') || die();
+
+/**
+ * Activity view presenter mapping instance_dto to Mustache template context.
+ *
+ * @package    {{COMPONENT}}
+ * @copyright  {{COPYRIGHT}}
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+{{#TEMPLATABLE_PRESENTER}}
 final class view_page implements renderable, templatable {
+{{/TEMPLATABLE_PRESENTER}}
+{{#PLAIN_PRESENTER}}
+final class view_page {
+{{/PLAIN_PRESENTER}}
+{{#EXPLICIT_PROPS}}
+    /** @var instance_dto Activity instance DTO. */
+    private readonly instance_dto $instance;
+
+    /** @var \stdClass Course module record. */
+    private readonly \stdClass $cm;
+
     /**
+     * Constructor.
+     *
+     * @param instance_dto $instance Activity instance DTO.
+     * @param \stdClass $cm Course module record.
+     */
+    public function __construct(instance_dto $instance, \stdClass $cm) {
+        $this->instance = $instance;
+        $this->cm = $cm;
+    }
+{{/EXPLICIT_PROPS}}
+{{#PROMOTED_PROPS}}
+    /**
+     * Constructor.
+     *
      * @param instance_dto $instance Activity instance DTO.
      * @param \stdClass $cm Course module record.
      */
@@ -45,7 +81,9 @@ final class view_page implements renderable, templatable {
         private readonly \stdClass $cm,
     ) {
     }
+{{/PROMOTED_PROPS}}
 
+{{#TEMPLATABLE_PRESENTER}}
     /**
      * Export data for templates/view_page.mustache.
      *
@@ -53,14 +91,30 @@ final class view_page implements renderable, templatable {
      * @return array<string, mixed>
      */
     public function export_for_template(renderer_base $output): array {
+        return $this->to_template_context();
+    }
+
+{{/TEMPLATABLE_PRESENTER}}
+    /**
+     * Build template context array for templates/view_page.mustache.
+     *
+     * @return array<string, mixed>
+     */
+    public function to_template_context(): array {
         $context = [
             'instancename' => format_string($this->instance->name),
             'timemodified' => userdate($this->instance->timemodified),
             'cmid' => (int) $this->cm->id,
         ];
-{{#API}}
-        $context['apiurl'] = \core\router\util::get_path_for_callable([example_api::class, 'get_summary'])->out(false);
-{{/API}}
+{{#REST_API}}
+        $context['apiurl'] = \core\router\util::get_path_for_callable(
+            [example_api::class, 'get_summary'],
+            ['cm' => (int) $this->cm->id]
+        )->out(false);
+{{/REST_API}}
+{{#AJAX_API}}
+        $context['ajaxmethod'] = '{{AJAX_METHOD}}';
+{{/AJAX_API}}
 
         return $context;
     }
