@@ -144,13 +144,20 @@ final class PluginValidator
             }
         }
 
-        // 6. Check AMD src <-> build pairing
+        // 6. Check AMD src <-> build + source map pairing
         $amdSrcDir = $root . '/amd/src';
         if (is_dir($amdSrcDir)) {
             foreach (glob($amdSrcDir . '/*.js') ?: [] as $srcJs) {
                 $base = basename($srcJs, '.js');
-                if (!is_file($root . '/amd/build/' . $base . '.min.js')) {
+                $minJs = $root . '/amd/build/' . $base . '.min.js';
+                if (!is_file($minJs)) {
                     $warnings[] = sprintf('AMD source amd/src/%s.js has no compiled amd/build/%s.min.js.', $base, $base);
+                } elseif (!is_file($minJs . '.map')) {
+                    $warnings[] = sprintf(
+                        'AMD build amd/build/%s.min.js has no amd/build/%s.min.js.map (Moodle requirejs.php falls back to raw ES6 amd/src/ when cachejs is disabled).',
+                        $base,
+                        $base
+                    );
                 }
             }
         }
@@ -202,15 +209,28 @@ final class PluginValidator
             $warnings[] = sprintf('Missing @package PHPDoc tag in %s.', $relPath);
         }
 
+        // MOODLE_INTERNAL guard on non-entrypoint plugin definition files
+        if (
+            (
+                $relPath === 'version.php'
+                || $relPath === 'lib.php'
+                || str_starts_with($relPath, 'db/')
+                || str_starts_with($relPath, 'lang/')
+            )
+            && !str_contains($content, 'MOODLE_INTERNAL')
+        ) {
+            $errors[] = sprintf("Missing defined('MOODLE_INTERNAL') || die(); guard in %s.", $relPath);
+        }
+
         // Security check: mod / report capability checked against system context in route/external API
         if (
             in_array($pluginType, ['mod', 'report'], true)
             && (str_starts_with($relPath, 'classes/route/') || str_starts_with($relPath, 'classes/external/'))
             && str_contains($content, 'require_capability')
-            && str_contains($content, 'context_system::instance()')
+            && preg_match('/\\\\?(?:core\\\\context\\\\system|context_system)::instance\s*\(/', $content) === 1
         ) {
             $errors[] = sprintf(
-                'Contextual security bug in %s: %s capability must not be checked against context_system::instance().',
+                'Contextual security bug in %s: %s capability must not be checked against system context.',
                 $relPath,
                 $pluginType
             );

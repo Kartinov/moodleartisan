@@ -93,7 +93,7 @@ final class McpServeCommand extends Command
                     ],
                     'serverInfo' => [
                         'name' => 'moodleartisan',
-                        'version' => '0.2.0',
+                        'version' => Application::VERSION,
                     ],
                 ],
             ],

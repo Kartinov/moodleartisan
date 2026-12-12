@@ -14,7 +14,7 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 
 #[AsCommand(
     name: 'make:dto',
-    description: 'Create an immutable readonly DTO class inside an existing Moodle 5.3 plugin',
+    description: 'Create an immutable DTO class inside an existing Moodle plugin',
 )]
 final class MakeDtoCommand extends AbstractMakeComponentCommand
 {

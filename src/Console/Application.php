@@ -28,7 +28,7 @@ use Symfony\Component\Console\Application as BaseApplication;
  */
 final class Application extends BaseApplication
 {
-    public const string VERSION = '0.2.0';
+    public const string VERSION = '0.2.1';
 
     public function __construct(?string $stubsDir = null)
     {

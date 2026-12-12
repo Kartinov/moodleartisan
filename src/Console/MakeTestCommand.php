@@ -15,7 +15,7 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 
 #[AsCommand(
     name: 'make:test',
-    description: 'Create a Moodle 5.3 PHPUnit test class inside an existing plugin',
+    description: 'Create a Moodle PHPUnit test class inside an existing plugin',
 )]
 final class MakeTestCommand extends AbstractMakeComponentCommand
 {

@@ -15,7 +15,7 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 
 #[AsCommand(
     name: 'make:service',
-    description: 'Create a Domain Service class inside an existing Moodle 5.3 plugin',
+    description: 'Create a Domain Service class inside an existing Moodle plugin',
 )]
 final class MakeServiceCommand extends AbstractMakeComponentCommand
 {

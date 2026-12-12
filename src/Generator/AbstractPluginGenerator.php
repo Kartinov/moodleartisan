@@ -274,8 +274,18 @@ abstract class AbstractPluginGenerator implements PluginGeneratorInterface
         }
 
         if ($spec->hasFrontendJs()) {
-            $files[] = $this->file('amd/src/main.js', 'common/amd/src/main.js.stub', $tokens, $flags);
+            $srcJs = $this->file('amd/src/main.js', 'common/amd/src/main.js.stub', $tokens, $flags);
+            $files[] = $srcJs;
             $files[] = $this->file('amd/build/main.min.js', 'common/amd/build/main.min.js.stub', $tokens, $flags);
+            $sourceMap = json_encode([
+                'version' => 3,
+                'file' => 'main.min.js',
+                'sources' => ['../src/main.js'],
+                'sourcesContent' => [$srcJs->content],
+                'names' => [],
+                'mappings' => '',
+            ], JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR) . "\n";
+            $files[] = new GeneratedFile('amd/build/main.min.js.map', $sourceMap);
         }
 
         if ($spec->withTests) {
